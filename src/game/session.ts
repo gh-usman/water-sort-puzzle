@@ -11,7 +11,10 @@ export type GameSession = {
 
 export const DEFAULT_UNDOS = 5;
 
-export const createSession = (initial: Board, undos = DEFAULT_UNDOS): GameSession => ({
+export const createSession = (
+  initial: Board,
+  undos = DEFAULT_UNDOS,
+): GameSession => ({
   initial,
   board: initial,
   history: [],
@@ -19,12 +22,20 @@ export const createSession = (initial: Board, undos = DEFAULT_UNDOS): GameSessio
 });
 
 /** Returns the same session when the move is not allowed. */
-export const playMove = (session: GameSession, from: number, to: number): GameSession => {
+export const playMove = (
+  session: GameSession,
+  from: number,
+  to: number,
+): GameSession => {
   const result = pour(session.board, from, to);
   if (!result) {
     return session;
   }
-  return { ...session, board: result.board, history: [...session.history, result.move] };
+  return {
+    ...session,
+    board: result.board,
+    history: [...session.history, result.move],
+  };
 };
 
 export const canUndo = (session: GameSession): boolean =>
@@ -50,6 +61,8 @@ export const restart = (session: GameSession): GameSession => ({
   history: [],
 });
 
-export const isSessionWon = (session: GameSession): boolean => isSolved(session.board);
+export const isSessionWon = (session: GameSession): boolean =>
+  isSolved(session.board);
 
-export const moveCount = (session: GameSession): number => session.history.length;
+export const moveCount = (session: GameSession): number =>
+  session.history.length;

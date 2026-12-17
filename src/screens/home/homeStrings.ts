@@ -1,7 +1,10 @@
 export const homeStrings = {
-  title: 'Water Sort Puzzle',
-  subtitle: 'Sort the colours, relax your mind',
-  play: 'Play',
+  titleTop: 'WATER',
+  titleBottom: 'SORT',
+  tag: 'PUZZLE',
+  play: 'PLAY',
+  level: 'Level',
+  levels: 'Levels',
   themes: 'Themes',
   settings: 'Settings',
 } as const;

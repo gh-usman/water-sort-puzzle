@@ -1,6 +1,7 @@
 import { Board, ColorId, Move, PourCheck, Tube } from './types';
 
-export const topColor = (tube: Tube): ColorId | undefined => tube[tube.length - 1];
+export const topColor = (tube: Tube): ColorId | undefined =>
+  tube[tube.length - 1];
 
 /** How many segments of the top colour sit together at the top. */
 export const topRunLength = (tube: Tube): number => {
@@ -15,9 +16,11 @@ export const topRunLength = (tube: Tube): number => {
   return run;
 };
 
-export const freeSpace = (tube: Tube, capacity: number): number => capacity - tube.length;
+export const freeSpace = (tube: Tube, capacity: number): number =>
+  capacity - tube.length;
 
-export const isUniform = (tube: Tube): boolean => tube.every(c => c === tube[0]);
+export const isUniform = (tube: Tube): boolean =>
+  tube.every(c => c === tube[0]);
 
 /** Full and one colour. */
 export const isTubeComplete = (tube: Tube, capacity: number): boolean =>
@@ -27,7 +30,11 @@ export const isTubeComplete = (tube: Tube, capacity: number): boolean =>
 export const isSolved = (board: Board): boolean =>
   board.tubes.every(t => t.length === 0 || isTubeComplete(t, board.capacity));
 
-export const checkPour = (board: Board, from: number, to: number): PourCheck => {
+export const checkPour = (
+  board: Board,
+  from: number,
+  to: number,
+): PourCheck => {
   const { tubes, capacity } = board;
   if (from === to) {
     return { ok: false, reason: 'same-tube' };
@@ -61,7 +68,11 @@ const replaceTubes = (board: Board, changes: Record<number, Tube>): Board => ({
 });
 
 /** Pure: returns a new board and the move, or null if the pour is not allowed. */
-export const pour = (board: Board, from: number, to: number): { board: Board; move: Move } | null => {
+export const pour = (
+  board: Board,
+  from: number,
+  to: number,
+): { board: Board; move: Move } | null => {
   const check = checkPour(board, from, to);
   if (!check.ok) {
     return null;
@@ -72,7 +83,10 @@ export const pour = (board: Board, from: number, to: number): { board: Board; mo
     [from]: source.slice(0, source.length - check.amount),
     [to]: [...target, ...Array<ColorId>(check.amount).fill(check.color)],
   });
-  return { board: next, move: { from, to, amount: check.amount, color: check.color } };
+  return {
+    board: next,
+    move: { from, to, amount: check.amount, color: check.color },
+  };
 };
 
 /** Reverses a move made by `pour`. */

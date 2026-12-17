@@ -8,8 +8,18 @@ type AppTextProps = TextProps & {
   color?: string;
 };
 
-export const AppText: FC<AppTextProps> = ({ variant = 'body', color, style, ...rest }) => {
+export const AppText: FC<AppTextProps> = ({
+  variant = 'body',
+  color,
+  style,
+  ...rest
+}) => {
   const theme = useTheme();
   const base = theme.typography[variant] as TextStyle;
-  return <Text {...rest} style={[base, { color: color ?? theme.colors.textPrimary }, style]} />;
+  return (
+    <Text
+      {...rest}
+      style={[base, { color: color ?? theme.colors.textPrimary }, style]}
+    />
+  );
 };

@@ -13,3 +13,13 @@ describe('theme', () => {
     expect(buildTheme('light').colors.primary).toBe('#6C63FF');
   });
 });
+
+import { shade, withAlpha } from '../src/util/helper';
+
+describe('colour helpers', () => {
+  it('darkens and lightens', () => {
+    expect(shade('#808080', -0.5)).toBe('#404040');
+    expect(shade('#000000', 1)).toBe('#ffffff');
+    expect(withAlpha('#ff0000', 0.5)).toBe('rgba(255, 0, 0, 0.5)');
+  });
+});

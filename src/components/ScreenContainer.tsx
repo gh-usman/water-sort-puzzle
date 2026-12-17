@@ -1,15 +1,34 @@
 import React, { FC, PropsWithChildren } from 'react';
-import { StatusBar, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../hooks';
+import { GameBackground } from './GameBackground';
 
-export const ScreenContainer: FC<PropsWithChildren> = ({ children }) => {
+type ScreenContainerProps = PropsWithChildren<{ background?: boolean }>;
+
+/** Safe-area screen with the animated game background behind it. */
+export const ScreenContainer: FC<ScreenContainerProps> = ({
+  children,
+  background = true,
+}) => {
   const theme = useTheme();
   return (
-    <SafeAreaView style={[styles.flex, { backgroundColor: theme.colors.background }]}>
-      <StatusBar barStyle={theme.isDark ? 'light-content' : 'dark-content'} />
-      <View style={[styles.flex, { padding: theme.spacing.lg }]}>{children}</View>
-    </SafeAreaView>
+    <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
+      {background && <GameBackground />}
+      <SafeAreaView style={styles.flex}>
+        <View
+          style={[
+            styles.flex,
+            {
+              paddingHorizontal: theme.spacing.lg,
+              paddingTop: theme.spacing.sm,
+            },
+          ]}
+        >
+          {children}
+        </View>
+      </SafeAreaView>
+    </View>
   );
 };
 

@@ -1,5 +1,12 @@
 import { palettes, ThemeColors, ThemeName } from './palettes';
-import { motion, radius, shadow, spacing, tubeSize, typography } from './tokens';
+import {
+  motion,
+  radius,
+  shadow,
+  spacing,
+  tubeSize,
+  typography,
+} from './tokens';
 
 export type AppTheme = {
   name: ThemeName;

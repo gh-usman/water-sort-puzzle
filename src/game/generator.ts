@@ -22,7 +22,10 @@ export const levelSeed = (levelId: number): number => {
  * one before, so 12 colours arrive only at level 301 and stay from there on.
  * `fromLevel` is the first level of each band.
  */
-export const DIFFICULTY_BANDS: ReadonlyArray<{ fromLevel: number; colors: number }> = [
+export const DIFFICULTY_BANDS: ReadonlyArray<{
+  fromLevel: number;
+  colors: number;
+}> = [
   { fromLevel: 1, colors: 3 },
   { fromLevel: 6, colors: 4 },
   { fromLevel: 16, colors: 5 },
@@ -75,7 +78,9 @@ const dealBoard = (config: LevelConfig, rng: () => number): Board => {
 const isTooEasy = (board: Board): boolean =>
   board.tubes.some(t => t.length > 0 && isTubeComplete(t, board.capacity));
 
-export const generateBoard = (config: LevelConfig): { board: Board; parMoves: number } => {
+export const generateBoard = (
+  config: LevelConfig,
+): { board: Board; parMoves: number } => {
   const rng = createRng(config.seed);
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     const board = dealBoard(config, rng);
@@ -87,7 +92,9 @@ export const generateBoard = (config: LevelConfig): { board: Board; parMoves: nu
       return { board, parMoves: result.moves.length };
     }
   }
-  throw new Error(`Could not generate a solvable board for seed ${config.seed}`);
+  throw new Error(
+    `Could not generate a solvable board for seed ${config.seed}`,
+  );
 };
 
 export const generateLevel = (levelId: number): Level => {

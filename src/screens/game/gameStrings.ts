@@ -1,3 +1,17 @@
 export const gameStrings = {
-  title: 'Game',
+  level: 'LEVEL',
+  moves: 'Moves',
+  undo: 'Undo',
+  restart: 'Restart',
+  hint: 'Hint',
+  extraTube: 'Tube',
+  stuckTitle: 'No moves left!',
+  stuckBody: 'Undo, restart or add a tube',
+  wonTitle: 'LEVEL COMPLETE',
+  next: 'NEXT',
+  noCoins: 'Not enough coins',
+  noWayForward: 'No way forward from here. Try Undo!',
+  hintNotNeeded: 'Nothing to hint right now',
+  tubeAdded: 'Extra tube added',
+  tubeUsed: 'Only one extra tube per level',
 } as const;

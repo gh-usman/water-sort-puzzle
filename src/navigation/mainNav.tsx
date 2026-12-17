@@ -1,5 +1,9 @@
 import React, { FC } from 'react';
-import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import {
+  DarkTheme,
+  DefaultTheme,
+  NavigationContainer,
+} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useTheme } from '../hooks';
 import { RootStackParamList } from './types';
@@ -32,13 +36,32 @@ export const MainNav: FC = () => {
     <NavigationContainer theme={navTheme}>
       <Stack.Navigator
         initialRouteName={navigationStrings.SPLASH}
-        screenOptions={{ headerShown: false, animation: 'fade' }}>
-        <Stack.Screen name={navigationStrings.SPLASH} component={SplashScreen} />
+        screenOptions={{
+          headerShown: false,
+          animation: 'fade',
+          // Status bar follows the theme (iOS uses per-screen appearance).
+          statusBarStyle: theme.isDark ? 'light' : 'dark',
+        }}
+      >
+        <Stack.Screen
+          name={navigationStrings.SPLASH}
+          component={SplashScreen}
+          options={{ statusBarStyle: 'light' }}
+        />
         <Stack.Screen name={navigationStrings.HOME} component={HomeScreen} />
-        <Stack.Screen name={navigationStrings.LEVELS} component={LevelsScreen} />
+        <Stack.Screen
+          name={navigationStrings.LEVELS}
+          component={LevelsScreen}
+        />
         <Stack.Screen name={navigationStrings.GAME} component={GameScreen} />
-        <Stack.Screen name={navigationStrings.SETTINGS} component={SettingsScreen} />
-        <Stack.Screen name={navigationStrings.THEMES} component={ThemesScreen} />
+        <Stack.Screen
+          name={navigationStrings.SETTINGS}
+          component={SettingsScreen}
+        />
+        <Stack.Screen
+          name={navigationStrings.THEMES}
+          component={ThemesScreen}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

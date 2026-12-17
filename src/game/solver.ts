@@ -1,4 +1,11 @@
-import { checkPour, isSolved, isTubeComplete, isUniform, pour, topRunLength } from './rules';
+import {
+  checkPour,
+  isSolved,
+  isTubeComplete,
+  isUniform,
+  pour,
+  topRunLength,
+} from './rules';
 import { Board, Move } from './types';
 
 export type SolveResult =
@@ -64,7 +71,10 @@ const candidateMoves = (board: Board): Candidate[] => {
  * Depth-first search with a visited set. Finds a solution, not always the
  * shortest one. Stops at `nodeLimit` so the UI thread never hangs.
  */
-export const solve = (start: Board, nodeLimit = DEFAULT_NODE_LIMIT): SolveResult => {
+export const solve = (
+  start: Board,
+  nodeLimit = DEFAULT_NODE_LIMIT,
+): SolveResult => {
   const visited = new Set<string>();
   const path: Move[] = [];
   let nodes = 0;

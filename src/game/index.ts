@@ -5,3 +5,4 @@ export * from './session';
 export * from './solver';
 export * from './generator';
 export * from './random';
+export * from './scoring';

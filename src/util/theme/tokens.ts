@@ -1,30 +1,87 @@
 import { Platform } from 'react-native';
 
 /**
- * Font family names. System fonts for now; in the UI step we add
- * Fredoka (headings) and Nunito (body) to src/assets/fonts and swap names here.
+ * Font families. iOS uses SF Pro Rounded ("ui-rounded"), a soft, game-like
+ * system font, so no font files are needed. Android uses its bold system fonts.
  */
 export const fonts = {
-  display: Platform.select({ ios: 'System', android: 'sans-serif-medium', default: 'System' }),
-  regular: Platform.select({ ios: 'System', android: 'sans-serif', default: 'System' }),
-  medium: Platform.select({ ios: 'System', android: 'sans-serif-medium', default: 'System' }),
-  bold: Platform.select({ ios: 'System', android: 'sans-serif', default: 'System' }),
+  display: Platform.select({
+    ios: 'ui-rounded',
+    android: 'sans-serif-black',
+    default: 'System',
+  }),
+  regular: Platform.select({
+    ios: 'ui-rounded',
+    android: 'sans-serif',
+    default: 'System',
+  }),
+  medium: Platform.select({
+    ios: 'ui-rounded',
+    android: 'sans-serif-medium',
+    default: 'System',
+  }),
+  bold: Platform.select({
+    ios: 'ui-rounded',
+    android: 'sans-serif-black',
+    default: 'System',
+  }),
 };
 
 export const typography = {
-  hero: { fontFamily: fonts.display, fontSize: 40, lineHeight: 46, fontWeight: '800' },
-  h1: { fontFamily: fonts.display, fontSize: 28, lineHeight: 34, fontWeight: '800' },
-  h2: { fontFamily: fonts.display, fontSize: 22, lineHeight: 28, fontWeight: '700' },
-  h3: { fontFamily: fonts.medium, fontSize: 18, lineHeight: 24, fontWeight: '700' },
-  body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22, fontWeight: '400' },
-  bodyBold: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, fontWeight: '700' },
-  caption: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, fontWeight: '500' },
-  button: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 22, fontWeight: '800' },
+  hero: {
+    fontFamily: fonts.display,
+    fontSize: 46,
+    lineHeight: 50,
+    fontWeight: '900',
+    letterSpacing: 1,
+  },
+  h1: {
+    fontFamily: fonts.display,
+    fontSize: 28,
+    lineHeight: 34,
+    fontWeight: '900',
+  },
+  h2: {
+    fontFamily: fonts.display,
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: '800',
+  },
+  h3: {
+    fontFamily: fonts.medium,
+    fontSize: 18,
+    lineHeight: 24,
+    fontWeight: '800',
+  },
+  body: {
+    fontFamily: fonts.regular,
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '500',
+  },
+  bodyBold: {
+    fontFamily: fonts.bold,
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '800',
+  },
+  caption: {
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '600',
+  },
+  button: {
+    fontFamily: fonts.bold,
+    fontSize: 17,
+    lineHeight: 22,
+    fontWeight: '900',
+  },
   counter: {
     fontFamily: fonts.bold,
     fontSize: 20,
     lineHeight: 24,
-    fontWeight: '800',
+    fontWeight: '900',
     fontVariant: ['tabular-nums'],
   },
 } as const;
