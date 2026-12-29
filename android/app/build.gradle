@@ -92,15 +92,27 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // Real upload key. The keystore file and its passwords never go in git:
+        // the passwords live in ~/.gradle/gradle.properties (see RELEASE.md).
+        if (project.hasProperty('WATERSORT_UPLOAD_STORE_FILE')) {
+            release {
+                storeFile file(WATERSORT_UPLOAD_STORE_FILE)
+                storePassword WATERSORT_UPLOAD_STORE_PASSWORD
+                keyAlias WATERSORT_UPLOAD_KEY_ALIAS
+                keyPassword WATERSORT_UPLOAD_KEY_PASSWORD
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            // Signed with the upload key when it is set up, else the debug key
+            // (fine for testing on a phone, not for the Play Store).
+            signingConfig project.hasProperty('WATERSORT_UPLOAD_STORE_FILE')
+                ? signingConfigs.release
+                : signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }

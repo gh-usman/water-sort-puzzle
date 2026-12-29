@@ -213,13 +213,17 @@ const TubeViewBase: FC<TubeViewProps> = ({
                 color={colorOf(c)}
               />
             ))}
-            <Rect
-              x={0}
-              y={movingY}
-              width={innerW}
-              height={movingH}
-              color={colorOf(pourColor)}
-            />
+            {/* Only while pouring, and swapped in the same render as the
+                new stable segments, so the tube never shows a stale frame. */}
+            {role !== null && (
+              <Rect
+                x={0}
+                y={movingY}
+                width={innerW}
+                height={movingH}
+                color={colorOf(pourColor)}
+              />
+            )}
             {/* soft shading so the liquid looks round */}
             <Rect x={0} y={0} width={innerW} height={innerH}>
               <LinearGradient

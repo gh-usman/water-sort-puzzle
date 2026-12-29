@@ -15,11 +15,23 @@ what is left to do by hand before a store upload.
 
 ## Android
 
-1. Create an upload keystore (keep it out of git):
-   `keytool -genkeypair -v -storetype PKCS12 -keystore upload.keystore -alias upload -keyalg RSA -keysize 2048 -validity 10000`
-2. Put the passwords in `~/.gradle/gradle.properties` (not in the repo) and add a
-   `release` signing config in `android/app/build.gradle`.
-3. `cd android && ./gradlew bundleRelease` gives `app-release.aab` for Play Console.
+1. Create the upload keystore (once). `keytool` asks for a password and your details:
+   ```bash
+   keytool -genkeypair -v -storetype PKCS12 -keystore android/app/watersor.keystore -alias watersort -keyalg RSA -keysize 2048 -validity 10000
+   ```
+   `*.keystore` is in `.gitignore`. **Back the file and password up** (e.g. a password
+   manager): if they are lost, Play App Signing needs a key reset to update the app.
+2. Put these in `~/.gradle/gradle.properties` (your home folder, not the repo):
+   ```
+   WATERSORT_UPLOAD_STORE_FILE=watersor.keystore
+   WATERSORT_UPLOAD_KEY_ALIAS=watersort
+   WATERSORT_UPLOAD_STORE_PASSWORD=your-password
+   WATERSORT_UPLOAD_KEY_PASSWORD=your-password
+   ```
+   `android/app/build.gradle` signs release builds with this key when these are set,
+   otherwise with the debug key.
+3. `cd android && ./gradlew bundleRelease` gives `app-release.aab` for Play Console;
+   `./gradlew assembleRelease` gives an installable APK.
 
 ## iOS
 

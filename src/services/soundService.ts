@@ -29,7 +29,10 @@ const sourceOf = (asset: number): string => {
 
 const load = (name: keyof typeof files) =>
   new Promise<Sound | null>(resolve => {
-    const sound = new Sound(sourceOf(files[name]), error => {
+    // The empty basePath matters: when the callback is passed as the 2nd
+    // argument, react-native-sound glues it onto the file name, which breaks
+    // every file that is not an http URL (Android and iOS release builds).
+    const sound = new Sound(sourceOf(files[name]), '', error => {
       resolve(error ? null : sound);
     });
   });

@@ -1,20 +1,18 @@
-import React, { FC, useEffect, useMemo } from 'react';
-import { StyleSheet, useWindowDimensions } from 'react-native';
+import React, { FC, memo, useEffect, useMemo } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import {
   Canvas,
   Circle,
-  Group,
   LinearGradient,
-  Path,
   Rect,
-  Skia,
   vec,
 } from '@shopify/react-native-skia';
 import { useIsFocused } from '@react-navigation/native';
-import {
+import Animated, {
   cancelAnimation,
   Easing,
-  useDerivedValue,
+  SharedValue,
+  useAnimatedStyle,
   useSharedValue,
   withRepeat,
   withSequence,
@@ -22,19 +20,59 @@ import {
 } from 'react-native-reanimated';
 import { createRng } from '../game/random';
 import { useTheme } from '../hooks';
+import { withAlpha } from '../util/helper';
 
-const BUBBLES = 14;
+const BUBBLES = 12;
 const LOOP_MS = 18000;
+
+type BubbleSpec = { x: number; r: number; offset: number; sway: number };
+
+/** One rising bubble. Moves with a native transform only, so it is cheap. */
+const Bubble: FC<{
+  spec: BubbleSpec;
+  t: SharedValue<number>;
+  height: number;
+  color: string;
+}> = memo(({ spec, t, height, color }) => {
+  const style = useAnimatedStyle(() => {
+    const p = (t.value + spec.offset) % 1;
+    return {
+      transform: [
+        {
+          translateX: Math.sin(p * Math.PI * 4 + spec.offset * 6) * spec.sway,
+        },
+        { translateY: height + 40 - p * (height + 80) },
+      ],
+    };
+  });
+  return (
+    <Animated.View
+      style={[
+        styles.bubble,
+        {
+          left: spec.x - spec.r,
+          width: spec.r * 2,
+          height: spec.r * 2,
+          borderRadius: spec.r,
+          borderColor: withAlpha(color, 0.16),
+          backgroundColor: withAlpha(color, 0.06),
+        },
+        style,
+      ]}
+    />
+  );
+});
 
 /**
  * Soft gradient with bubbles slowly rising behind every screen.
- * Pure decoration: drawn on one Skia canvas, never takes touches.
+ * The gradient is a still Skia drawing (drawn once); the bubbles are plain
+ * views moved by the native animation system, so the background costs
+ * almost nothing per frame. Never takes touches.
  */
 export const GameBackground: FC = () => {
   const { width, height } = useWindowDimensions();
   const { colors } = useTheme();
   const t = useSharedValue(0);
-
   // Screens under the current one stay mounted: only animate when visible.
   const focused = useIsFocused();
 
@@ -69,53 +107,45 @@ export const GameBackground: FC = () => {
     }));
   }, [width]);
 
-  const path = useDerivedValue(() => {
-    const b = Skia.PathBuilder.Make();
-    for (const bubble of bubbles) {
-      const p = (t.value + bubble.offset) % 1;
-      const y = height + 40 - p * (height + 80);
-      const x =
-        bubble.x + Math.sin(p * Math.PI * 4 + bubble.offset * 6) * bubble.sway;
-      b.addCircle(x, y, bubble.r);
-    }
-    return b.detach();
-  });
-
   return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Rect x={0} y={0} width={width} height={height}>
-        <LinearGradient
-          start={vec(0, 0)}
-          end={vec(0, height)}
-          colors={colors.backgroundGradient}
-        />
-      </Rect>
-      {/* big soft glows */}
-      <Circle
-        cx={width * 0.1}
-        cy={height * 0.12}
-        r={width * 0.45}
-        color={colors.primary}
-        opacity={0.08}
-      />
-      <Circle
-        cx={width * 0.95}
-        cy={height * 0.55}
-        r={width * 0.5}
-        color={colors.secondary}
-        opacity={0.08}
-      />
-      <Group opacity={0.14}>
-        <Path
-          path={path}
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Canvas style={StyleSheet.absoluteFill}>
+        <Rect x={0} y={0} width={width} height={height}>
+          <LinearGradient
+            start={vec(0, 0)}
+            end={vec(0, height)}
+            colors={colors.backgroundGradient}
+          />
+        </Rect>
+        {/* big soft glows */}
+        <Circle
+          cx={width * 0.1}
+          cy={height * 0.12}
+          r={width * 0.45}
           color={colors.primary}
-          style="stroke"
-          strokeWidth={2}
+          opacity={0.08}
         />
-      </Group>
-      <Group opacity={0.06}>
-        <Path path={path} color={colors.primary} />
-      </Group>
-    </Canvas>
+        <Circle
+          cx={width * 0.95}
+          cy={height * 0.55}
+          r={width * 0.5}
+          color={colors.secondary}
+          opacity={0.08}
+        />
+      </Canvas>
+      {bubbles.map((spec, i) => (
+        <Bubble
+          key={i}
+          spec={spec}
+          t={t}
+          height={height}
+          color={colors.primary}
+        />
+      ))}
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  bubble: { position: 'absolute', top: 0, borderWidth: 2 },
+});
