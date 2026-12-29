@@ -15,6 +15,7 @@ export type ChunkyColor =
   | 'secondary'
   | 'success'
   | 'warning'
+  | 'danger'
   | 'neutral';
 
 type ChunkyButtonProps = {
@@ -51,6 +52,7 @@ export const ChunkyButton: FC<ChunkyButtonProps> = ({
     secondary: colors.secondary,
     success: colors.success,
     warning: colors.coin,
+    danger: colors.error,
     neutral: colors.surfaceElevated,
   }[color];
   const text = color === 'neutral' ? colors.primary : '#FFFFFF';

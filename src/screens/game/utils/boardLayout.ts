@@ -33,12 +33,20 @@ export const tubesPerRow = (count: number): number =>
 export const computeBoardLayout = (
   count: number,
   availableWidth: number,
+  availableHeight?: number,
 ): BoardLayout => {
   const cols = Math.max(tubesPerRow(count), 1);
   const rows = Math.ceil(count / cols);
-  const tubeWidth = Math.min(
-    MAX_TUBE_WIDTH,
-    (availableWidth - MIN_GAP * (cols + 1)) / (cols * 1.15),
+  const maxWidthFromWidth =
+    (availableWidth - MIN_GAP * (cols + 1)) / (cols * 1.15);
+  const heightFactor = TOP_ROOM_RATIO + rows + (rows - 1) * ROW_GAP_RATIO;
+  const maxWidthFromHeight =
+    availableHeight && availableHeight > 0
+      ? availableHeight / (heightFactor * TUBE_RATIO)
+      : Number.POSITIVE_INFINITY;
+  const tubeWidth = Math.max(
+    16,
+    Math.min(MAX_TUBE_WIDTH, maxWidthFromWidth, maxWidthFromHeight),
   );
   const tubeHeight = tubeWidth * TUBE_RATIO;
   const rowGap = tubeHeight * ROW_GAP_RATIO;

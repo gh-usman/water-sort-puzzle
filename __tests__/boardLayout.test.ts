@@ -26,6 +26,12 @@ describe('board layout', () => {
     }
   });
 
+  it('clamps tube size vertically when availableHeight is tight', () => {
+    const layout = computeBoardLayout(14, 420, 320);
+    expect(layout.height).toBeLessThanOrEqual(320.01);
+    expect(layout.frames).toHaveLength(14);
+  });
+
   it('puts the source mouth right above the target and tilts toward it', () => {
     const w = 40;
     const h = 140;

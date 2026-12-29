@@ -1,9 +1,9 @@
 export const settingsStrings = {
   title: 'Settings',
   sound: 'Sound effects',
-  music: 'Music',
   haptics: 'Vibration',
   theme: 'Theme',
+  privacy: 'Privacy policy',
   resetButton: 'Reset progress',
   resetTitle: 'Reset progress?',
   resetBody:

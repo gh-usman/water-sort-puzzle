@@ -12,6 +12,10 @@ export const gameStrings = {
   noCoins: 'Not enough coins',
   noWayForward: 'No way forward from here. Try Undo!',
   hintNotNeeded: 'Nothing to hint right now',
+  hintAlreadyShown: 'Follow the glowing tubes',
   tubeAdded: 'Extra tube added',
   tubeUsed: 'Only one extra tube per level',
+  restartTitle: 'Restart level?',
+  restartBody: 'Your current moves on this level will be reset.',
+  cancel: 'Cancel',
 } as const;

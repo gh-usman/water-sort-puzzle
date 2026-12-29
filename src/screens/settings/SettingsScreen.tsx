@@ -1,5 +1,5 @@
-import React, { FC, useEffect } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import React, { FC, useEffect, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import Animated, {
   useAnimatedStyle,
@@ -9,6 +9,7 @@ import Animated, {
 import {
   AppText,
   ChunkyButton,
+  ConfirmPopup,
   Icon,
   IconName,
   ScreenContainer,
@@ -17,7 +18,7 @@ import {
 import { useTheme } from '../../hooks';
 import { RootStackParamList } from '../../navigation/types';
 import { feedback } from '../../services/feedback';
-import { useProgressStore, useSettingsStore } from '../../store';
+import { useGameStore, useProgressStore, useSettingsStore } from '../../store';
 import { themeLabels } from '../../util/theme';
 import { settingsStrings } from './settingsStrings';
 
@@ -88,15 +89,12 @@ export const SettingsScreen: FC<Props> = ({ navigation }) => {
     feedback.click();
   };
 
-  const confirmReset = () =>
-    Alert.alert(settingsStrings.resetTitle, settingsStrings.resetBody, [
-      { text: settingsStrings.cancel, style: 'cancel' },
-      {
-        text: settingsStrings.reset,
-        style: 'destructive',
-        onPress: resetProgress,
-      },
-    ]);
+  const [askReset, setAskReset] = useState(false);
+  const handleReset = () => {
+    setAskReset(false);
+    resetProgress();
+    useGameStore.getState().clearSession();
+  };
 
   return (
     <ScreenContainer>
@@ -111,13 +109,6 @@ export const SettingsScreen: FC<Props> = ({ navigation }) => {
           onPress={toggle(settings.toggleSound)}
         >
           <Toggle value={settings.soundEnabled} />
-        </Row>
-        <Row
-          icon="music"
-          label={settingsStrings.music}
-          onPress={toggle(settings.toggleMusic)}
-        >
-          <Toggle value={settings.musicEnabled} />
         </Row>
         <Row
           icon="vibrate"
@@ -135,6 +126,15 @@ export const SettingsScreen: FC<Props> = ({ navigation }) => {
             {themeLabels[settings.themeName]} ›
           </AppText>
         </Row>
+        <Row
+          icon="lock"
+          label={settingsStrings.privacy}
+          onPress={() => navigation.navigate('Privacy')}
+        >
+          <AppText variant="bodyBold" color={theme.colors.primary}>
+            ›
+          </AppText>
+        </Row>
       </View>
 
       <View style={styles.footer}>
@@ -143,7 +143,7 @@ export const SettingsScreen: FC<Props> = ({ navigation }) => {
           color="neutral"
           size="md"
           icon={<Icon name="trash" size={20} color={theme.colors.error} />}
-          onPress={confirmReset}
+          onPress={() => setAskReset(true)}
         />
         <AppText
           variant="caption"
@@ -153,6 +153,17 @@ export const SettingsScreen: FC<Props> = ({ navigation }) => {
           {settingsStrings.version}
         </AppText>
       </View>
+
+      <ConfirmPopup
+        visible={askReset}
+        icon="trash"
+        title={settingsStrings.resetTitle}
+        body={settingsStrings.resetBody}
+        cancelLabel={settingsStrings.cancel}
+        confirmLabel={settingsStrings.reset}
+        onCancel={() => setAskReset(false)}
+        onConfirm={handleReset}
+      />
     </ScreenContainer>
   );
 };

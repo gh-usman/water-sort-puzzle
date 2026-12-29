@@ -79,7 +79,7 @@ export const GameBoard: FC<GameBoardProps> = ({
   hint = null,
   onBusyChange,
 }) => {
-  const [width, setWidth] = useState(0);
+  const [size, setSize] = useState({ width: 0, height: 0 });
   const [selected, setSelected] = useState<number | null>(null);
   const [pour, setPour] = useState<ActivePour | null>(null);
   const [shakeKeys, setShakeKeys] = useState<Record<number, number>>({});
@@ -88,11 +88,28 @@ export const GameBoard: FC<GameBoardProps> = ({
   /** Up to two taps made while a pour runs (select + pour); replayed after it. */
   const queuedTaps = useRef<number[]>([]);
   const tapHandler = useRef<(index: number) => void>(() => {});
+  const timers = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
   /** Steps of the running pour that must happen on the JS side. */
   const pourSteps = useRef<{ commit: () => void; finish: () => void }>({
     commit: () => {},
     finish: () => {},
   });
+
+  const schedule = useCallback((fn: () => void, ms: number) => {
+    const id = setTimeout(() => {
+      timers.current.delete(id);
+      fn();
+    }, ms);
+    timers.current.add(id);
+  }, []);
+
+  useEffect(() => {
+    const activeTimers = timers.current;
+    return () => {
+      activeTimers.forEach(clearTimeout);
+      activeTimers.clear();
+    };
+  }, []);
 
   const progress = useSharedValue(0);
   const poseX = useSharedValue(0);
@@ -103,8 +120,15 @@ export const GameBoard: FC<GameBoardProps> = ({
   const streamScale = useSharedValue(0);
 
   const layout = useMemo(
-    () => (width > 0 ? computeBoardLayout(board.tubes.length, width) : null),
-    [board.tubes.length, width],
+    () =>
+      size.width > 0
+        ? computeBoardLayout(
+            board.tubes.length,
+            size.width,
+            size.height > 0 ? size.height : undefined,
+          )
+        : null,
+    [board.tubes.length, size.width, size.height],
   );
   const bleed = layout ? layout.tubeHeight * BLEED_RATIO : 0;
 
@@ -118,8 +142,12 @@ export const GameBoard: FC<GameBoardProps> = ({
     }
   }, [hint]);
 
-  const onLayout = (e: LayoutChangeEvent) =>
-    setWidth(e.nativeEvent.layout.width);
+  const onLayout = (e: LayoutChangeEvent) => {
+    const { width: w, height: h } = e.nativeEvent.layout;
+    setSize(prev =>
+      prev.width === w && prev.height === h ? prev : { width: w, height: h },
+    );
+  };
 
   const shakeTube = (index: number) => {
     feedback.invalid();
@@ -188,7 +216,7 @@ export const GameBoard: FC<GameBoardProps> = ({
           queuedTaps.current = [];
           // One tap per frame, so each handler sees the state the last one left.
           queued.forEach((index, n) =>
-            setTimeout(() => tapHandler.current(index), 16 * (n + 1)),
+            schedule(() => tapHandler.current(index), 16 * (n + 1)),
           );
         },
       };
@@ -259,7 +287,7 @@ export const GameBoard: FC<GameBoardProps> = ({
           },
         ),
       );
-      setTimeout(feedback.pour, MOVE_MS);
+      schedule(feedback.pour, MOVE_MS);
     },
     [
       board,
@@ -268,6 +296,7 @@ export const GameBoard: FC<GameBoardProps> = ({
       onBusyChange,
       commitStep,
       finishStep,
+      schedule,
       poseAngle,
       poseX,
       poseY,
@@ -408,15 +437,22 @@ export const GameBoard: FC<GameBoardProps> = ({
               />
             )}
           </Canvas>
-          {board.tubes.map((_, i) => {
+          {board.tubes.map((tube, i) => {
             const frame = layout.frames[i];
+            const complete = isTubeComplete(tube, board.capacity);
+            const label =
+              tube.length === 0
+                ? `Tube ${i + 1}, empty`
+                : complete
+                ? `Tube ${i + 1}, complete`
+                : `Tube ${i + 1}, ${tube.length} of ${board.capacity} filled`;
             return (
               <Pressable
                 key={i}
                 onPressIn={() => onTubePress(i)}
                 hitSlop={{ top: 24, bottom: 16, left: 6, right: 6 }}
                 accessibilityRole="button"
-                accessibilityLabel={`Tube ${i + 1}`}
+                accessibilityLabel={label}
                 style={[
                   styles.hit,
                   {
@@ -436,7 +472,12 @@ export const GameBoard: FC<GameBoardProps> = ({
 };
 
 const styles = StyleSheet.create({
-  container: { width: '100%', alignItems: 'center' },
+  container: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   hit: { position: 'absolute' },
   canvas: { position: 'absolute' },
 });

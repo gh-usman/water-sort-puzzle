@@ -7,5 +7,6 @@ export * from './Icon';
 export * from './Coin';
 export * from './CoinBadge';
 export * from './Toast';
+export * from './ConfirmPopup';
 export * from './ScreenHeader';
 export * from './MiniTube';

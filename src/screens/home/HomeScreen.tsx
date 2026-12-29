@@ -24,7 +24,7 @@ import {
 } from '../../components';
 import { useTheme } from '../../hooks';
 import { RootStackParamList } from '../../navigation/types';
-import { useProgressStore, useSettingsStore } from '../../store';
+import { useProgressStore } from '../../store';
 import { liquidColors } from '../../util/theme';
 import { homeStrings } from './homeStrings';
 
@@ -74,8 +74,6 @@ export const HomeScreen: FC<Props> = ({ navigation }) => {
   const theme = useTheme();
   const { colors } = theme;
   const unlockedLevel = useProgressStore(s => s.unlockedLevel);
-  const musicEnabled = useSettingsStore(s => s.musicEnabled);
-  const toggleMusic = useSettingsStore(s => s.toggleMusic);
   const pulse = useSharedValue(1);
   // Home stays mounted under other screens: animate only while visible.
   const focused = useIsFocused();
@@ -100,13 +98,6 @@ export const HomeScreen: FC<Props> = ({ navigation }) => {
   return (
     <ScreenContainer>
       <View style={styles.topBar}>
-        <RoundButton
-          icon="music"
-          size={46}
-          color={musicEnabled ? 'primary' : 'neutral'}
-          onPress={toggleMusic}
-          accessibilityLabel="Music"
-        />
         <CoinBadge />
       </View>
 
@@ -204,7 +195,7 @@ export const HomeScreen: FC<Props> = ({ navigation }) => {
 const styles = StyleSheet.create({
   topBar: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     alignItems: 'center',
   },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },

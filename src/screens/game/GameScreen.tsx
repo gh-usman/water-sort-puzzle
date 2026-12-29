@@ -6,6 +6,7 @@ import {
   AppText,
   Coin,
   CoinBadge,
+  ConfirmPopup,
   RoundButton,
   ScreenContainer,
   Toast,
@@ -53,6 +54,7 @@ export const GameScreen: FC<Props> = ({ navigation, route }) => {
   } = useGameStore.getState();
   const [showWin, setShowWin] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [askRestart, setAskRestart] = useState(false);
   /**
    * A pour is running: board-changing buttons ignore presses until it ends.
    * A ref, not state, so buttons do not dim and re-render on every pour.
@@ -98,11 +100,20 @@ export const GameScreen: FC<Props> = ({ navigation, route }) => {
       'no-coins': gameStrings.noCoins,
       'no-way-forward': gameStrings.noWayForward,
       'not-needed': gameStrings.hintNotNeeded,
+      'already-shown': gameStrings.hintAlreadyShown,
     };
-    if (result !== 'ok') {
+    if (result !== 'ok' && result !== 'already-shown') {
       feedback.invalid();
     }
     setToast(messages[result] ?? null);
+  };
+
+  const handleRestart = () => {
+    if (moves < 3) {
+      restartLevel();
+      return;
+    }
+    setAskRestart(true);
   };
 
   return (
@@ -182,8 +193,8 @@ export const GameScreen: FC<Props> = ({ navigation, route }) => {
             icon="restart"
             size={60}
             label={gameStrings.restart}
-            onPress={whenIdle(restartLevel)}
-            disabled={(moves === 0 && !extraTubeUsed) || locked}
+            onPress={whenIdle(handleRestart)}
+            disabled={moves === 0 || locked}
           />
           <RoundButton
             icon="bulb"
@@ -211,6 +222,19 @@ export const GameScreen: FC<Props> = ({ navigation, route }) => {
       </ScreenContainer>
 
       <Toast message={toast} onHide={hideToast} />
+      <ConfirmPopup
+        visible={askRestart}
+        icon="restart"
+        title={gameStrings.restartTitle}
+        body={gameStrings.restartBody}
+        cancelLabel={gameStrings.cancel}
+        confirmLabel={gameStrings.restart}
+        onCancel={() => setAskRestart(false)}
+        onConfirm={() => {
+          setAskRestart(false);
+          restartLevel();
+        }}
+      />
       {status === 'won' && <Confetti seed={level.id} />}
       {showWin && win && (
         <LevelCompleteCard
@@ -221,7 +245,7 @@ export const GameScreen: FC<Props> = ({ navigation, route }) => {
           onNext={() => goToLevel(level.id + 1)}
           onReplay={() => {
             setShowWin(false);
-            loadLevel(level.id);
+            loadLevel(level.id, true);
           }}
           onHome={() => navigation.popToTop()}
         />

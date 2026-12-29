@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Builds the game's sound effects and music loop from plain maths, so the app
+Builds the game's sound effects from plain maths, so the app
 ships with no third-party audio. Run:  python3 scripts/generate-sounds.py
 Output: src/assets/sounds/*.wav (mono, 22.05 kHz, 16-bit)
 """
@@ -116,43 +116,6 @@ def win_sfx():
     return out
 
 
-def music_loop():
-    """16-second calm loop: soft pad chords plus a light pluck melody."""
-    bpm = 90
-    beat = 60 / bpm
-    bars = 6  # 6 bars of 4 beats at 90 bpm = 16 s
-    total = bars * 4 * beat
-    out = silence(total)
-    chords = [  # C, Am, F, G, Em, F
-        (261.63, 329.63, 392.0),
-        (220.0, 261.63, 329.63),
-        (174.61, 220.0, 261.63),
-        (196.0, 246.94, 293.66),
-        (164.81, 196.0, 246.94),
-        (174.61, 220.0, 261.63),
-    ]
-    bar_len = 4 * beat
-    n_bar = int(bar_len * RATE)
-    for b, chord in enumerate(chords):
-        for f in chord:
-            pad = []
-            for i in range(n_bar):
-                t = i / RATE
-                env = min(1.0, t / 0.6) * min(1.0, (bar_len - t) / 0.6)
-                pad.append(env * (math.sin(2 * math.pi * f * t) + 0.3 * math.sin(2 * math.pi * f * 2 * t)))
-            mix(out, pad, b * bar_len, 0.12)
-    melody = [784, 659, 523, 659, 880, 784, 659, 523, 698, 659, 523, 587, 659, 587, 523, 494,
-              587, 523, 494, 392, 523, 587, 659, 523]
-    for i, f in enumerate(melody):
-        mix(out, bell(f, 0.8, 6.0), i * beat, 0.22)
-    # make the loop seamless
-    fade = int(0.05 * RATE)
-    for i in range(fade):
-        out[i] *= i / fade
-        out[-1 - i] *= i / fade
-    return out
-
-
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     write('select.wav', select_sfx(), 0.6)
@@ -161,4 +124,3 @@ if __name__ == '__main__':
     write('complete.wav', complete_sfx(), 0.8)
     write('error.wav', error_sfx(), 0.6)
     write('win.wav', win_sfx(), 0.85)
-    write('music.wav', music_loop(), 0.5)

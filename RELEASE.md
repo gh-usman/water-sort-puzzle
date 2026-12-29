@@ -8,10 +8,13 @@ what is left to do by hand before a store upload.
 - App icon: `scripts/icon/icon.svg` (source) and `scripts/icon/icon-1024.png`.
   iOS sizes live in `ios/WaterSortPuzzle/Images.xcassets/AppIcon.appiconset`,
   Android in `android/app/src/main/res/mipmap-*`.
-- Sounds and music: `scripts/generate-sounds.py` writes `src/assets/sounds/*.wav`.
+- Sounds: `scripts/generate-sounds.py` writes `src/assets/sounds/*.wav`.
   They are generated, so there are no licence questions.
 - Launch screen: iOS `LaunchScreen.storyboard`, Android `windowBackground`
   (`res/values/colors.xml`), both in the brand purple `#6C63FF`.
+- Google Play listing: `store-listing/` has the icon, banner, screenshots, text, form answers
+  and `privacy-policy.html`. The policy text lives in `src/screens/privacy/privacyStrings.ts`;
+  after changing it run `node store-listing/make-privacy.js` and upload the page again.
 
 ## Android
 

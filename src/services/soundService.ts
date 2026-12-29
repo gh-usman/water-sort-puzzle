@@ -1,4 +1,4 @@
-import { AppState, Image, Platform } from 'react-native';
+import { Image, Platform } from 'react-native';
 import Sound from 'react-native-sound';
 import { useSettingsStore } from '../store/useSettingsStore';
 
@@ -10,13 +10,11 @@ const files = {
   complete: require('../assets/sounds/complete.wav'),
   error: require('../assets/sounds/error.wav'),
   win: require('../assets/sounds/win.wav'),
-  music: require('../assets/sounds/music.wav'),
 };
 
-export type SoundName = Exclude<keyof typeof files, 'music'>;
+export type SoundName = keyof typeof files;
 
-const MUSIC_VOLUME = 0.35;
-const loaded: Partial<Record<keyof typeof files, Sound>> = {};
+const loaded: Partial<Record<SoundName, Sound>> = {};
 let started = false;
 
 /**
@@ -27,7 +25,7 @@ const sourceOf = (asset: number): string => {
   return Image.resolveAssetSource(asset)?.uri ?? '';
 };
 
-const load = (name: keyof typeof files) =>
+const load = (name: SoundName) =>
   new Promise<Sound | null>(resolve => {
     // The empty basePath matters: when the callback is passed as the 2nd
     // argument, react-native-sound glues it onto the file name, which breaks
@@ -36,25 +34,6 @@ const load = (name: keyof typeof files) =>
       resolve(error ? null : sound);
     });
   });
-
-const musicWanted = () => {
-  const s = useSettingsStore.getState();
-  return s.musicEnabled && AppState.currentState === 'active';
-};
-
-const syncMusic = () => {
-  const music = loaded.music;
-  if (!music) {
-    return;
-  }
-  if (musicWanted()) {
-    if (!music.isPlaying()) {
-      music.play();
-    }
-  } else {
-    music.pause();
-  }
-};
 
 export const soundService = {
   /** Call once at app start. Safe to call again. */
@@ -67,7 +46,7 @@ export const soundService = {
     // Android: Ambient would use the notification stream, which is often
     // muted; Playback uses the media volume the player expects.
     Sound.setCategory(Platform.OS === 'ios' ? 'Ambient' : 'Playback', true);
-    const names = Object.keys(files) as Array<keyof typeof files>;
+    const names = Object.keys(files) as SoundName[];
     await Promise.all(
       names.map(async name => {
         const sound = await load(name);
@@ -76,14 +55,6 @@ export const soundService = {
         }
       }),
     );
-    const music = loaded.music;
-    if (music) {
-      music.setNumberOfLoops(-1);
-      music.setVolume(MUSIC_VOLUME);
-    }
-    syncMusic();
-    useSettingsStore.subscribe(syncMusic);
-    AppState.addEventListener('change', syncMusic);
   },
 
   play(name: SoundName) {

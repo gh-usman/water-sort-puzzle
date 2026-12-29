@@ -5,4 +5,5 @@ export const navigationStrings = {
   GAME: 'Game',
   SETTINGS: 'Settings',
   THEMES: 'Themes',
+  PRIVACY: 'Privacy',
 } as const;

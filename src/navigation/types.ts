@@ -5,4 +5,5 @@ export type RootStackParamList = {
   Game: { levelId: number };
   Settings: undefined;
   Themes: undefined;
+  Privacy: undefined;
 };

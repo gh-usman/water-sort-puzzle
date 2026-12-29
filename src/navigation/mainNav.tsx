@@ -14,6 +14,7 @@ import { LevelsScreen } from '../screens/levels';
 import { GameScreen } from '../screens/game';
 import { SettingsScreen } from '../screens/settings';
 import { ThemesScreen } from '../screens/themes';
+import { PrivacyScreen } from '../screens/privacy';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -61,6 +62,10 @@ export const MainNav: FC = () => {
         <Stack.Screen
           name={navigationStrings.THEMES}
           component={ThemesScreen}
+        />
+        <Stack.Screen
+          name={navigationStrings.PRIVACY}
+          component={PrivacyScreen}
         />
       </Stack.Navigator>
     </NavigationContainer>
