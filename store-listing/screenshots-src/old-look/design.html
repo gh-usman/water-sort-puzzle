@@ -1,0 +1,71 @@
+<!doctype html><meta charset="utf-8">
+<!-- One 8640 px wide scene, cut into 8 panels of 1080 x 1920. Open with ?p=0..7 for one panel. -->
+<style>
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;position:relative;background:#F1F1FF}
+#w{position:absolute;left:0;top:0;width:8640px;height:1920px;font-family:'Arial Rounded MT Bold','Nunito',sans-serif}
+#w>*{position:absolute}
+.h{width:1080px;top:150px;text-align:center}
+.a{font-size:88px;line-height:100px;color:#00A085}
+.b{font-size:124px;line-height:136px;color:#4A41DB;letter-spacing:-1px;white-space:nowrap}
+.c{font-size:42px;line-height:56px;color:#4B4D6B;margin-top:22px}
+.ph{background:#15142A;border-radius:78px;padding:15px;box-shadow:0 0 0 4px #A9A4FF,0 50px 90px rgba(40,34,120,.38)}
+.sc{position:relative;width:100%;height:100%;border-radius:64px;overflow:hidden;background-size:100% auto}
+.pt{position:absolute;background-repeat:no-repeat}
+.cam{position:absolute;left:50%;top:1.15%;width:4%;aspect-ratio:1;margin-left:-2%;border-radius:50%;background:#0b0b14}
+.card{border-radius:48px;border:9px solid #fff;box-shadow:0 0 0 5px #6C63FF,0 36px 70px rgba(40,34,120,.42);background-repeat:no-repeat}
+</style><div id="w"></div><script>
+const W=document.getElementById('w'),add=(h)=>W.insertAdjacentHTML('beforeend',h);
+const C={r:'#FF4D6D',o:'#FF9F1C',y:'#FFD23F',m:'#3BCEAC',g:'#22C55E',b:'#3A86FF',i:'#6C63FF',p:'#B15EFF',k:'#FF70D3',s:'#00BBF9'};
+// background: soft gradient, glows, bubbles, liquid waves that run through all panels
+let s='<svg width="8640" height="1920" style="left:0;top:0"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAFAFF"/><stop offset="1" stop-color="#DEDCFF"/></linearGradient><linearGradient id="lq">'+[C.i,C.b,C.s,C.m,C.g,C.o,C.r,C.k,C.p,C.i].map((c,i)=>`<stop offset="${i/9}" stop-color="${c}"/>`).join('')+'</linearGradient></defs><rect width="8640" height="1920" fill="url(#bg)"/>';
+for(let i=0;i<9;i++)s+=`<circle cx="${i*1080+(i%2?140:-60)}" cy="${i%2?880:330}" r="${i%2?420:470}" fill="${i%2?'#00C9A7':'#6C63FF'}" opacity=".08"/>`;
+let q=7;const R=()=>(q=(q*16807)%2147483647)/2147483647;
+for(let i=0;i<120;i++){const r=10+R()*38;s+=`<circle cx="${R()*8640}" cy="${R()*1400}" r="${r}" fill="#6C63FF" fill-opacity=".05" stroke="#6C63FF" stroke-opacity=".15" stroke-width="4"/>`}
+const wave=(y,a,l,f)=>{let d='M0 1920';for(let x=0;x<=8640;x+=20)d+=`L${x} ${y+Math.sin(x/l+f)*a+Math.sin(x/l/2.3+f)*a*.6}`;return d+'L8640 1920Z'};
+s+=`<path d="${wave(1230,60,300,0)}" fill="url(#lq)" opacity=".28"/><path d="${wave(1340,55,240,2)}" fill="url(#lq)" opacity=".45"/><path d="${wave(1470,50,270,4)}" fill="url(#lq)"/>`;
+for(let i=0;i<70;i++)s+=`<circle cx="${R()*8640}" cy="${1560+R()*340}" r="${6+R()*20}" fill="#fff" opacity=".22"/>`;
+add(s+'</svg>');
+// art
+const tube=(x,y,w,h,rot,l)=>{const r=w/2,u=(h-26)/4.5,id='t'+x+'_'+y;let t=`<svg width="${w+24}" height="${h+24}" style="left:${x-w/2-12}px;top:${y}px;transform:rotate(${rot}deg);filter:drop-shadow(0 18px 22px rgba(40,34,120,.28))"><defs><clipPath id="${id}"><path d="M12 12H${w+12}V${h+12-r}A${r} ${r} 0 0 1 12 ${h+12-r}Z"/></clipPath></defs><g clip-path="url(#${id})"><rect width="100%" height="100%" fill="#fff" fill-opacity=".62"/>`;
+[...l].forEach((c,i)=>t+=`<rect x="0" y="${h+12-(i+1)*u}" width="${w+24}" height="${u+1}" fill="${C[c]}"/>`);
+return t+`<rect x="${12+w*.66}" y="0" width="${w*.34}" height="100%" fill="#000" opacity=".07"/></g><rect x="${12+w*.2}" y="42" width="${w*.12}" height="${h*.55}" rx="7" fill="#fff" opacity=".6"/><path d="M12 12H${w+12}V${h+12-r}A${r} ${r} 0 0 1 12 ${h+12-r}Z" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/></svg>`};
+const star=(x,y,z,rot)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" style="left:${x-z/2}px;top:${y}px;transform:rotate(${rot}deg);filter:drop-shadow(0 12px 14px rgba(120,80,0,.28))"><path d="M12 2.2l3 6.2 6.8.9-5 4.7 1.3 6.8L12 17.5l-6.1 3.3 1.3-6.8-5-4.7 6.8-.9z" fill="#FFC93C" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
+// phone: shot, centre x, top y, width, angle. The patch hides a stray notification square beside the clock.
+const ph=(n,x,y,w,rot)=>{const i=w-30,k=i/1080,H=2424*k;return `<div class="ph" style="left:${x-w/2}px;top:${y}px;width:${w}px;height:${H+30}px;transform:rotate(${rot}deg)"><div class="sc" style="background-image:url(raw/${n}.png)"><div class="pt" style="left:${146*k}px;top:${36*k}px;width:${62*k}px;height:${70*k}px;background:url(raw/${n}.png) ${-216*k}px ${-36*k}px/${i}px auto"></div><div class="cam"></div></div></div>`};
+// zoomed piece of a shot: crop x,y,w,h in shot pixels, scale
+const card=(n,x,y,cx,cy,cw,ch,k)=>`<div class="card" style="left:${x-cw*k/2}px;top:${y}px;width:${cw*k}px;height:${ch*k}px;background-image:url(raw/${n}.png);background-size:${1080*k}px auto;background-position:${-cx*k-9}px ${-cy*k-9}px"></div>`;
+const head=(p,a,b,c,top)=>`<div class="h" style="left:${p*1080}px;${top?`top:${top}px`:''}"><div class="a">${a}</div><div class="b">${b}</div><div class="c">${c}</div></div>`;
+const X=p=>p*1080;
+// phones, back to front
+add(ph('first',X(2)-10,1010,600,-14));
+add(ph('levels',X(4)+10,1000,600,12));
+add(ph('g_dark',X(6)+10,990,560,-13)+ph('g_forest',X(7)+10,990,560,13));
+add(ph('easy0',540,760,720,-5));
+add(ph('hero0',X(1)+500,690,690,6));
+add(ph('done',X(2)+600,700,690,-6));
+add(ph('hint1',X(3)+500,690,690,6));
+add(ph('hard',X(4)+610,690,690,-6));
+add(ph('win',X(5)+540,690,720,4));
+add(ph('g_sunset',X(6)+330,800,540,-7)+ph('first',X(6)+750,760,560,6));
+add(ph('home',X(7)+590,690,700,-5));
+// art that crosses the panel edges
+add(tube(X(1),300,104,380,14,'bryb')+tube(X(2),210,104,380,-13,'mmmm')+tube(X(3),300,104,380,15,'oipr')+tube(X(4),210,104,380,-14,'kkk')+star(X(5),300,170,-14)+star(X(6),240,150,14)+tube(X(7),300,104,380,13,'sygo'));
+add(tube(70,420,90,330,-14,'oory')+tube(X(8)-60,250,90,330,14,'ppp'));
+add(star(X(5)+110,590,90,12)+star(X(5)+960,600,110,-10));
+// zoom cards
+add(card('hero0',X(1)+660,1180,235,1245,640,700,1));
+add(card('done',X(2)+300,1290,72,725,366,545,1.05));
+add(card('hint1',X(3)+540,1480,40,2040,1000,300,.94));
+add(`<div id="logo" style="left:${540-95}px;top:70px;width:190px;height:190px;border-radius:44px;background:url(raw/icon.png) center/cover;box-shadow:0 20px 40px rgba(40,34,120,.3)"></div>`);
+add(head(0,'Water Sort','Puzzle','Pour, match and sort the colours',290));
+add(head(1,'Tap, Tap,','Pour!','Pick a tube, then pour it<br>onto the same colour'));
+add(head(2,'Fill Each Tube','With 1 Colour','Sort them all and<br>the level is done'));
+add(head(3,'Stuck?','Get a Hint','Undo, restart or add<br>an extra tube'));
+add(head(4,'From 3 Colours','Up to 12','Easy to start,<br>harder as you go'));
+add(head(5,'Fewer Moves,','More Stars','Earn up to 3 stars<br>and coins on every level'));
+add(head(6,'Five Themes,','Your Mood','Light • Dark • Ocean<br>Sunset • Forest'));
+add(head(7,'No Timer,','Play Offline','Take your time,<br>anywhere you are'));
+const p=new URLSearchParams(location.search).get('p');
+if(p===null)document.body.style.width='8640px';else W.style.left=-1080*p+'px';
+</script>

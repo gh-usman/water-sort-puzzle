@@ -1,0 +1,68 @@
+<!doctype html><meta charset="utf-8">
+<!-- Galaxy look. One 8640 px wide scene, cut into 8 panels of 1080 x 1920. Open with ?p=0..7 for one panel. -->
+<style>
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;position:relative;background:#1B0B42}
+#w{position:absolute;left:0;top:0;width:8640px;height:1920px;font-family:'Arial Rounded MT Bold','Nunito',sans-serif}
+#w>*{position:absolute}
+.h{width:1080px;top:150px;text-align:center;text-shadow:0 6px 24px rgba(10,2,40,.55)}
+.a{font-size:88px;line-height:100px;color:#FFC93C}
+.b{font-size:124px;line-height:136px;color:#fff;letter-spacing:-1px;white-space:nowrap}
+.c{font-size:42px;line-height:56px;color:#DACFFF;margin-top:22px}
+.ph{background:#0A0420;border-radius:78px;padding:15px;box-shadow:0 0 0 4px #B98CFF,0 0 70px rgba(160,60,255,.45),0 50px 90px rgba(5,1,20,.6)}
+.sc{position:relative;width:100%;height:100%;border-radius:64px;overflow:hidden;background-size:100% auto}
+.cam{position:absolute;left:50%;top:1.15%;width:4%;aspect-ratio:1;margin-left:-2%;border-radius:50%;background:#05020f}
+.card{border-radius:48px;border:8px solid #FFD84D;box-shadow:0 0 60px rgba(255,201,60,.5),0 36px 70px rgba(5,1,20,.65);background-repeat:no-repeat}
+</style><div id="w"></div><script>
+const W=document.getElementById('w'),add=h=>W.insertAdjacentHTML('beforeend',h);
+const C={r:'#F5132F',b:'#1259FF',y:'#FFD60A',g:'#16A81E',p:'#A033FF',o:'#FF7A00',k:'#FF4FC8',s:'#3CCBFF',t:'#00C2A0',l:'#B4F000'};
+let q=7;const R=()=>(q=(q*16807)%2147483647)/2147483647;
+// background: gradient, glows, light streaks, stars, bubbles, and liquid waves through all panels
+let s='<svg width="8640" height="1920" style="left:0;top:0"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A179C"/><stop offset=".55" stop-color="#2A0F66"/><stop offset="1" stop-color="#0B1246"/></linearGradient><radialGradient id="ga"><stop offset="0" stop-color="#A03CFF" stop-opacity=".55"/><stop offset="1" stop-color="#A03CFF" stop-opacity="0"/></radialGradient><radialGradient id="gb"><stop offset="0" stop-color="#00C8D7" stop-opacity=".45"/><stop offset="1" stop-color="#00C8D7" stop-opacity="0"/></radialGradient><linearGradient id="lq">'+[C.p,C.b,C.s,C.t,C.g,C.y,C.o,C.r,C.k,C.p].map((c,i)=>`<stop offset="${i/9}" stop-color="${c}"/>`).join('')+'</linearGradient></defs><rect width="8640" height="1920" fill="url(#bg)"/>';
+for(let i=0;i<9;i++)s+=`<circle cx="${i*1080}" cy="${i%2?1050:420}" r="800" fill="url(#${i%2?'gb':'ga'})"/>`;
+const SC=[C.k,C.p,C.s];for(let i=0;i<30;i++){const x=i*300+R()*120,y=R()*1100,l=260+R()*420,w=24+R()*40;s+=`<rect x="${x}" y="${y}" width="${w}" height="${l}" rx="${w/2}" fill="${SC[i%3]}" opacity=".15" transform="rotate(36 ${x} ${y})"/>`}
+for(let i=0;i<620;i++)s+=`<circle cx="${R()*8640}" cy="${R()*1500}" r="${1.2+R()*3}" fill="#fff" opacity="${.35+R()*.5}"/>`;
+const K=Object.values(C);for(let i=0;i<90;i++){const c=K[i%10];s+=`<circle cx="${R()*8640}" cy="${R()*1400}" r="${10+R()*34}" fill="${c}" fill-opacity=".1" stroke="${c}" stroke-opacity=".38" stroke-width="4"/>`}
+const wave=(y,a,l,f)=>{let d='M0 1920';for(let x=0;x<=8640;x+=20)d+=`L${x} ${y+Math.sin(x/l+f)*a+Math.sin(x/l/2.3+f)*a*.6}`;return d+'L8640 1920Z'};
+s+=`<path d="${wave(1290,60,300,0)}" fill="url(#lq)" opacity=".3"/><path d="${wave(1400,55,240,2)}" fill="url(#lq)" opacity=".5"/><path d="${wave(1530,50,270,4)}" fill="url(#lq)"/>`;
+for(let i=0;i<70;i++)s+=`<circle cx="${R()*8640}" cy="${1620+R()*290}" r="${6+R()*20}" fill="#fff" opacity=".22"/>`;
+add(s+'</svg>');
+// bottles: same outlines as src/util/bottle.ts
+const O={classic:[.22,.1,.25,0,.34],curvy:[.2,.13,.36,.11,.22],potion:[.2,.12,.66,0,.5]};let n=0;
+const bottle=(x,y,w,shape,rot,l,done)=>{const h=w*3.2,[nk,ne,bs,tp,br]=O[shape],m=w/2,nl=m-w*nk,nr=w-nl,e=h*ne,b=h*bs,f=(b-e)*.55,r=w*br,t=w*tp,sd=h-r,k=(sd-b)*.5,top=h*.055,id='b'+n++,u=h*.78/4,bu=w*.085;
+const d=`M${nl} ${top}V${e}C${nl} ${e+f} 0 ${b-f} 0 ${b}C0 ${b+k} ${t} ${sd-k} ${t} ${sd}Q${t} ${h} ${t+r} ${h}H${w-t-r}Q${w-t} ${h} ${w-t} ${sd}C${w-t} ${sd-k} ${w} ${b+k} ${w} ${b}C${w} ${b-f} ${nr} ${e+f} ${nr} ${e}V${top}Z`,bc=done?'#FFD84D':'#B6D2FF';
+let v=`<svg width="${w}" height="${h}" style="left:${x-w/2}px;top:${y}px;overflow:visible;transform:rotate(${rot}deg);filter:drop-shadow(0 0 ${done?26:10}px ${done?'rgba(255,216,77,.75)':'rgba(182,210,255,.45)'})"><defs><clipPath id="${id}"><path d="${d}"/></clipPath><linearGradient id="${id}g"><stop offset="0" stop-color="#fff" stop-opacity=".24"/><stop offset=".4" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-opacity=".3"/></linearGradient></defs><g clip-path="url(#${id})"><rect width="${w}" height="${h}" fill="#BECDFF" opacity=".16"/>`;
+[...l].forEach((c,i)=>{const bt=h-i*u;v+=`<g fill="${C[c]}"><rect y="${bt-u}" width="${w}" height="${u+1}"/><ellipse cx="${m}" cy="${bt}" rx="${m}" ry="${bu}"/></g>`});
+if(l.length){const ty=h-l.length*u,c=C[l[l.length-1]];v+=`<ellipse cx="${m}" cy="${ty}" rx="${m}" ry="${bu}" fill="${c}"/><ellipse cx="${m}" cy="${ty}" rx="${m}" ry="${bu}" fill="#fff" opacity=".35"/>`}
+v+=`<rect width="${w}" height="${h}" fill="url(#${id}g)"/><rect x="${w*.17}" y="${h*.33}" width="${w*.1}" height="${h*.34}" rx="${w*.05}" fill="#fff" opacity=".65"/><rect x="${w*.17}" y="${h*.7}" width="${w*.1}" height="${h*.07}" rx="${w*.05}" fill="#fff" opacity=".5"/></g><path d="${d}" fill="none" stroke="${bc}" stroke-width="${w*.045}" stroke-linejoin="round"/>`;
+if(done)v+=`<path d="M${m-w*.23} ${-h*.055}H${m+w*.23}L${m+w*.17} ${h*.08}H${m-w*.17}Z" fill="#D9782A"/><path d="M${m-w*.23} ${-h*.055}H${m-w*.05}V${h*.08}H${m-w*.17}Z" fill="#F7A94B"/>`;
+return v+`<rect x="${w*.2}" y="0" width="${w*.6}" height="${h*.06}" rx="${h*.025}" fill="${bc}"/><rect x="${w*.27}" y="${h*.012}" width="${w*.18}" height="${h*.017}" rx="3" fill="#fff" opacity=".85"/></svg>`};
+const star=(x,y,z,rot)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" style="left:${x-z/2}px;top:${y}px;transform:rotate(${rot}deg);filter:drop-shadow(0 0 22px rgba(255,201,60,.7))"><path d="M12 2.2l3 6.2 6.8.9-5 4.7 1.3 6.8L12 17.5l-6.1 3.3 1.3-6.8-5-4.7 6.8-.9z" fill="#FFC93C" stroke="#FFF3B0" stroke-width=".8" stroke-linejoin="round"/></svg>`;
+const q4=(x,y,z,rot)=>`<div style="left:${x-z/2}px;top:${y}px;width:${z}px;text-align:center;font-size:${z}px;line-height:1;color:#fff;transform:rotate(${rot}deg);text-shadow:0 0 30px #A03CFF,0 8px 0 #7A1FE0">?</div>`;
+// phone: shot, centre x, top y, width, angle
+const ph=(n,x,y,w,rot)=>{const i=w-30,H=2424*i/1080;return `<div class="ph" style="left:${x-w/2}px;top:${y}px;width:${w}px;height:${H+30}px;transform:rotate(${rot}deg)"><div class="sc" style="background-image:url(raw/${n}.png)"><div class="cam"></div></div></div>`};
+// zoomed piece of a shot: crop x,y,w,h in shot pixels, scale
+const card=(n,x,y,cx,cy,cw,ch,k)=>`<div class="card" style="left:${x-cw*k/2}px;top:${y}px;width:${cw*k}px;height:${ch*k}px;background-image:url(raw/${n}.png);background-size:${1080*k}px auto;background-position:${-cx*k-8}px ${-cy*k-8}px"></div>`;
+const head=(p,a,b,c,top)=>`<div class="h" style="left:${p*1080}px;${top?`top:${top}px`:''}"><div class="a">${a}</div><div class="b">${b}</div><div class="c">${c}</div></div>`;
+const X=p=>p*1080;
+add(ph('home',X(2)-10,1010,600,-14)+ph('levels',X(5)+10,1000,600,12)+ph('g_light',X(7)+20,1010,540,-13)+ph('g_forest',X(8)-10,1010,540,13));
+add(ph('pourA',540,760,720,-5)+ph('pourC',X(1)+500,690,690,6)+ph('done',X(2)+600,700,690,-6)+ph('bonus',X(3)+500,690,690,6)+ph('hint1',X(4)+570,690,690,-5)+ph('hard',X(5)+620,690,690,-6)+ph('win',X(6)+530,690,720,4));
+add(ph('g_ocean',X(7)+360,800,540,-7)+ph('g_sunset',X(7)+760,760,560,6));
+// art that crosses the panel edges
+add(bottle(X(1),270,118,'classic',14,'byrb')+bottle(X(2),230,118,'curvy',-13,'kkkk',1)+bottle(X(3),270,118,'potion',15,'gops')+bottle(X(4),230,118,'potion',-14,'ppk')+bottle(X(5),270,118,'classic',14,'ssss',1)+star(X(6),290,170,-14)+star(X(7),230,160,14));
+add(bottle(64,430,104,'curvy',-14,'osy')+bottle(X(8)-56,250,104,'classic',13,'ltbk'));
+add(bottle(432,60,62,'curvy',-12,'rbyr')+bottle(540,48,68,'classic',0,'pppp',1)+bottle(648,60,62,'potion',12,'sog'));
+add(q4(X(3)+150,560,110,-16)+q4(X(3)+930,590,90,14)+star(X(6)+110,590,90,12)+star(X(6)+960,600,110,-10));
+// zoom cards
+add(card('pourC',X(1)+640,1290,345,690,600,620,1.0)+card('done',X(2)+330,1330,450,720,620,600,.86)+card('bonus',X(3)+640,1330,52,750,600,560,1.0)+card('hint1',X(4)+540,1480,40,2060,1000,300,.94));
+add(head(0,'Water Sort','Puzzle','Pour, match and sort the colours',290));
+add(head(1,'Tap, Tap,','Pour!','Pick a bottle, then pour it<br>onto the same colour'));
+add(head(2,'Fill Bottles','With 1 Colour','Sort them all and<br>the level is done'));
+add(head(3,'Bonus Levels,','<span style="font-size:104px">Hidden Colours</span>','Pour to reveal them<br>and win more coins'));
+add(head(4,'Stuck?','Get a Hint','Undo, restart or add<br>an extra bottle'));
+add(head(5,'From 3 Colours','Up to 14','Easy to start,<br>really hard later'));
+add(head(6,'Fewer Moves,','More Stars','Earn up to 3 stars<br>and coins on every level'));
+add(head(7,'Six Themes,','Play Offline','No timer, no rush,<br>anywhere you are'));
+const p=new URLSearchParams(location.search).get('p');
+if(p===null)document.body.style.width='8640px';else W.style.left=-1080*p+'px';
+</script>

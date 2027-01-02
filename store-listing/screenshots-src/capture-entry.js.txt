@@ -1,0 +1,69 @@
+import 'react-native-gesture-handler';
+import React, { useEffect, useState } from 'react';
+import { AppRegistry, Linking, StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { HomeScreen } from '/Users/muhammadusmankhan/Downloads/BA-WORK/Water Sort Puzzle/src/screens/home';
+import { LevelsScreen } from '/Users/muhammadusmankhan/Downloads/BA-WORK/Water Sort Puzzle/src/screens/levels';
+import { GameScreen } from '/Users/muhammadusmankhan/Downloads/BA-WORK/Water Sort Puzzle/src/screens/game';
+import { ThemesScreen } from '/Users/muhammadusmankhan/Downloads/BA-WORK/Water Sort Puzzle/src/screens/themes';
+import { SettingsScreen } from '/Users/muhammadusmankhan/Downloads/BA-WORK/Water Sort Puzzle/src/screens/settings';
+import { useTheme } from '/Users/muhammadusmankhan/Downloads/BA-WORK/Water Sort Puzzle/src/hooks';
+import { useGameStore, useProgressStore } from '/Users/muhammadusmankhan/Downloads/BA-WORK/Water Sort Puzzle/src/store';
+import { useSettingsStore } from '/Users/muhammadusmankhan/Downloads/BA-WORK/Water Sort Puzzle/src/store/useSettingsStore';
+import { solve, generateLevel } from '/Users/muhammadusmankhan/Downloads/BA-WORK/Water Sort Puzzle/src/game';
+import { name } from '/Users/muhammadusmankhan/Downloads/BA-WORK/Water Sort Puzzle/app.json';
+
+const Stack = createNativeStackNavigator();
+// shot://<Screen>/<level>/<solver moves>/<theme>/<unlocked>/<coins>/<hint 0|1>/<auto: pour (slow) | win (plays the next solver move)>
+function seed(url) {
+  const [screen, level, moves, theme, unlocked, coins, hint, auto] = url.replace('shot://', '').split('/');
+  const stars = {};
+  for (let i = 1; i < +unlocked; i++) stars[i] = i % 7 === 3 || i % 11 === 5 ? 2 : 3;
+  for (let b = 1; b * 7 < +unlocked; b++) stars[-b] = 3;
+  useSettingsStore.setState({ themeName: theme, soundEnabled: false });
+  useProgressStore.setState({ unlockedLevel: +unlocked, stars, coins: +coins });
+  const g = useGameStore.getState();
+  g.loadLevel(+level, true);
+  const plan = solve(generateLevel(+level).board, 200000).moves;
+  const n = +moves < 0 ? plan.length + +moves : +moves;
+  plan.slice(0, n).forEach(m => useGameStore.getState().commitMove(m.from, m.to));
+  if (hint === '1') setTimeout(() => useGameStore.getState().requestHint(), 1500);
+  const nx = plan[n];
+  console.log('NEXT', JSON.stringify(nx), plan.length, JSON.stringify(useGameStore.getState().session.board.tubes));
+  global.__slow = auto === 'pour';
+  if (auto) {
+    setTimeout(() => global.__tap(nx.from), 1800);
+    setTimeout(() => global.__tap(nx.to), 2400);
+  }
+  return { screen, level: +level, key: url + Date.now() };
+}
+function Root() {
+  const theme = useTheme();
+  const [s, setS] = useState(null);
+  useEffect(() => {
+    const go = url => url && setTimeout(() => setS(seed(url)), 300);
+    Linking.getInitialURL().then(go);
+    const sub = Linking.addEventListener('url', e => go(e.url));
+    return () => sub.remove();
+  }, []);
+  if (!s) return null;
+  return (
+    <GestureHandlerRootView style={StyleSheet.absoluteFill}>
+      <SafeAreaProvider>
+        <NavigationContainer key={s.key}>
+          <Stack.Navigator initialRouteName={s.screen} screenOptions={{ headerShown: false, statusBarStyle: theme.isDark ? 'light' : 'dark' }}>
+            <Stack.Screen name="Home" component={HomeScreen} />
+            <Stack.Screen name="Levels" component={LevelsScreen} />
+            <Stack.Screen name="Game" component={GameScreen} initialParams={{ levelId: s.level }} />
+            <Stack.Screen name="Themes" component={ThemesScreen} />
+            <Stack.Screen name="Settings" component={SettingsScreen} />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
+AppRegistry.registerComponent(name, () => Root);

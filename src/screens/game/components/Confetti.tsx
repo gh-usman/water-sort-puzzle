@@ -11,9 +11,9 @@ import {
 import { createRng } from '../../../game';
 import { liquidColors } from '../../../util/theme';
 
-const PIECES_PER_COLOR = 9;
-const COLOR_GROUPS = 6;
-const DURATION = 2600;
+const PIECES_PER_COLOR = 10;
+const COLOR_GROUPS = 8;
+const DURATION = 3200;
 
 type Piece = {
   x: number;
@@ -32,7 +32,7 @@ const makePieces = (width: number, seed: number): Piece[][] => {
       speed: 1 + rng() * 0.6, // >= 1 so every piece leaves the screen
       sway: 10 + rng() * 26,
       phase: rng() * Math.PI * 2,
-      size: 6 + rng() * 6,
+      size: 7 + rng() * 8,
       delay: rng() * 0.25,
     })),
   );
@@ -51,7 +51,11 @@ const ConfettiGroup: FC<{
       const y = -20 + local * piece.speed * (height + 60);
       const x = piece.x + Math.sin(local * 9 + piece.phase) * piece.sway;
       const w = piece.size * Math.abs(Math.cos(local * 12 + piece.phase)) + 2;
-      p.addRect(Skia.XYWHRect(x, y, w, piece.size * 0.6));
+      if (piece.size > 11) {
+        p.addOval(Skia.XYWHRect(x, y, w, piece.size * 0.8));
+      } else {
+        p.addRect(Skia.XYWHRect(x, y, w, piece.size * 0.6));
+      }
     }
     return p.detach();
   });
@@ -74,7 +78,7 @@ export const Confetti: FC<{ seed?: number }> = ({ seed = 7 }) => {
         <ConfettiGroup
           key={i}
           pieces={pieces}
-          color={liquidColors[(i * 2) % liquidColors.length]}
+          color={liquidColors[i]}
           t={t}
           height={height}
         />

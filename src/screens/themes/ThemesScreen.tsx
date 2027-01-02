@@ -31,10 +31,11 @@ import { themesStrings } from './themesStrings';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Themes'>;
 
+const [RED, BLUE, YELLOW, GREEN, PURPLE, ORANGE, PINK] = liquidColors;
 const PREVIEW_TUBES = [
-  [liquidColors[0], liquidColors[5], liquidColors[2]],
-  [liquidColors[3], liquidColors[3], liquidColors[7], liquidColors[1]],
-  [liquidColors[8], liquidColors[4]],
+  [RED, BLUE, YELLOW],
+  [GREEN, GREEN, PURPLE, ORANGE],
+  [PINK, BLUE],
 ];
 
 const ThemeCard: FC<{
@@ -80,8 +81,8 @@ const ThemeCard: FC<{
               <MiniTube
                 key={i}
                 colors={c}
-                width={22}
-                height={74}
+                width={26}
+                height={83}
                 glass={p.tubeGlass}
                 border={p.tubeBorder}
               />

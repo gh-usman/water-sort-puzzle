@@ -11,11 +11,10 @@ import { splashStrings } from './splashStrings';
 type Props = NativeStackScreenProps<RootStackParamList, 'Splash'>;
 
 const SPLASH_DURATION_MS = 1500;
-const TUBES = [
-  [liquidColors[0], liquidColors[0], liquidColors[0], liquidColors[0]],
-  [liquidColors[2], liquidColors[2], liquidColors[2], liquidColors[2]],
-  [liquidColors[3], liquidColors[3], liquidColors[3], liquidColors[3]],
-];
+/** Same colour as the native launch screen, so the two blend. */
+const SPLASH_COLOR = '#2A0E5C';
+const [RED, , YELLOW, GREEN] = liquidColors;
+const TUBES = [RED, YELLOW, GREEN].map(color => [color, color, color, color]);
 
 export const SplashScreen: FC<Props> = ({ navigation }) => {
   const theme = useTheme();
@@ -29,11 +28,11 @@ export const SplashScreen: FC<Props> = ({ navigation }) => {
   }, [navigation]);
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.primary }]}>
+    <View style={[styles.container, { backgroundColor: SPLASH_COLOR }]}>
       <View style={styles.tubes}>
         {TUBES.map((c, i) => (
           <Animated.View key={i} entering={ZoomIn.delay(i * 120).springify()}>
-            <MiniTube colors={c} width={34} height={104} />
+            <MiniTube colors={c} width={44} height={140} />
           </Animated.View>
         ))}
       </View>
@@ -41,14 +40,10 @@ export const SplashScreen: FC<Props> = ({ navigation }) => {
         entering={FadeInUp.delay(350).duration(400)}
         style={styles.title}
       >
-        <AppText variant="hero" color="#FFFFFF">
+        <AppText variant="hero" color={theme.colors.star}>
           {splashStrings.title}
         </AppText>
-        <AppText
-          variant="h2"
-          color={theme.colors.secondarySoft}
-          style={styles.sub}
-        >
+        <AppText variant="h2" color="#FFFFFF" style={styles.sub}>
           {splashStrings.subtitle}
         </AppText>
       </Animated.View>

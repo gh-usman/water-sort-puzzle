@@ -9,7 +9,8 @@ export type GameSession = {
   readonly undosLeft: number;
 };
 
-export const DEFAULT_UNDOS = 5;
+/** Free undos per level; more come from a rewarded ad. */
+export const DEFAULT_UNDOS = 1;
 
 export const createSession = (
   initial: Board,
@@ -53,6 +54,11 @@ export const undo = (session: GameSession): GameSession => {
     undosLeft: session.undosLeft - 1,
   };
 };
+
+export const addUndos = (session: GameSession, count: number): GameSession => ({
+  ...session,
+  undosLeft: session.undosLeft + count,
+});
 
 /** Back to the start. Undo count is kept, so restart is not a free refill. */
 export const restart = (session: GameSession): GameSession => ({

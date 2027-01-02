@@ -1,0 +1,82 @@
+{
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/app-ads.txt",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "text/plain; charset=utf-8"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=300"
+          }
+        ]
+      }
+    ],
+    "cleanUrls": true,
+    "redirects": [
+      {
+        "source": "/shots/1-pour.jpg",
+        "destination": "/shots/2-how-to-play.jpg",
+        "type": 302
+      },
+      {
+        "source": "/shots/2-home.jpg",
+        "destination": "/shots/1-water-sort.jpg",
+        "type": 302
+      },
+      {
+        "source": "/shots/3-win.jpg",
+        "destination": "/shots/7-stars.jpg",
+        "type": 302
+      },
+      {
+        "source": "/shots/6-dark-theme.jpg",
+        "destination": "/shots/8-themes-offline.jpg",
+        "type": 302
+      },
+      {
+        "source": "/shots/4-hint.jpg",
+        "destination": "/shots/5-hint.jpg",
+        "type": 302
+      },
+      {
+        "source": "/shots/5-levels.jpg",
+        "destination": "/shots/6-levels.jpg",
+        "type": 302
+      },
+      {
+        "source": "/shots/6-stars.jpg",
+        "destination": "/shots/7-stars.jpg",
+        "type": 302
+      },
+      {
+        "source": "/shots/7-themes.jpg",
+        "destination": "/shots/8-themes-offline.jpg",
+        "type": 302
+      },
+      {
+        "source": "/shots/8-offline.jpg",
+        "destination": "/shots/8-themes-offline.jpg",
+        "type": 302
+      }
+    ]
+  }
+}

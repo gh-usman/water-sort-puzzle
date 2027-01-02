@@ -20,6 +20,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Board, checkPour, ColorId, isTubeComplete } from '../../../game';
 import { feedback } from '../../../services/feedback';
 import { ActiveHint } from '../../../store';
+import { BottleShape } from '../../../util/bottle';
 import { liquidColors } from '../../../util/theme';
 import {
   computeBoardLayout,
@@ -31,6 +32,9 @@ import { TubeView } from './TubeView';
 
 type GameBoardProps = {
   board: Board;
+  shape: BottleShape;
+  /** Hidden segments per tube on a mystery level. */
+  hiddenCounts?: readonly number[];
   /** Board is locked (won or a modal is open). */
   disabled?: boolean;
   /** Apply the move to the game state; called when the liquid has landed. */
@@ -74,6 +78,8 @@ const BLEED_RATIO = 0.6;
 
 export const GameBoard: FC<GameBoardProps> = ({
   board,
+  shape,
+  hiddenCounts,
   disabled = false,
   onMove,
   hint = null,
@@ -121,12 +127,8 @@ export const GameBoard: FC<GameBoardProps> = ({
 
   const layout = useMemo(
     () =>
-      size.width > 0
-        ? computeBoardLayout(
-            board.tubes.length,
-            size.width,
-            size.height > 0 ? size.height : undefined,
-          )
+      size.width > 0 && size.height > 0
+        ? computeBoardLayout(board.tubes.length, size.width, size.height)
         : null,
     [board.tubes.length, size.width, size.height],
   );
@@ -186,7 +188,7 @@ export const GameBoard: FC<GameBoardProps> = ({
         tubeHeight -
         bottomInset -
         board.tubes[to].length * segmentHeight;
-      const streamW = Math.max(tubeWidth * 0.14, 4);
+      const streamW = Math.max(tubeWidth * 0.15, 5);
       const color = liquidColors[check.color % liquidColors.length];
       const target = board.tubes[to];
       const willComplete =
@@ -203,7 +205,7 @@ export const GameBoard: FC<GameBoardProps> = ({
             setBurst({
               key: Date.now(),
               x: frames[to].x + tubeWidth / 2,
-              y: frames[to].y + tubeHeight * 0.1,
+              y: frames[to].y,
               color,
             });
           }
@@ -373,6 +375,8 @@ export const GameBoard: FC<GameBoardProps> = ({
         key={i}
         tube={tube}
         capacity={board.capacity}
+        shape={shape}
+        hiddenCount={hiddenCounts?.[i] ?? 0}
         x={frame.x + bleed}
         y={frame.y + bleed}
         width={layout.tubeWidth}

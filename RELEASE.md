@@ -1,6 +1,7 @@
 # Releasing Water Sort Puzzle
 
-The app is fully offline: no accounts, no network, no ads. Everything below is
+The levels play fully offline. Optional rewarded ads (AdMob) need internet. On Android, Google Play Games Services
+signs the player in (optional; project id in `android/app/src/main/res/values/strings.xml`). Everything below is
 what is left to do by hand before a store upload.
 
 ## Assets made in this repo
@@ -35,6 +36,27 @@ what is left to do by hand before a store upload.
    otherwise with the debug key.
 3. `cd android && ./gradlew bundleRelease` gives `app-release.aab` for Play Console;
    `./gradlew assembleRelease` gives an installable APK.
+
+### Play Games Services sign-in
+
+The OAuth credential in Play Console must hold the SHA-1 of the key that signed the
+installed app, so one Android credential is needed per key:
+
+- Store installs: the **App signing key** SHA-1 (Play Console > App integrity).
+- APKs installed by hand: the upload key SHA-1 (`keytool -list -v -keystore android/app/watersor.keystore`).
+
+Until the Play Games project is published, only its listed testers can sign in.
+
+### Ads (AdMob)
+
+Android release builds show real ads. Debug builds and iOS show Google's test ads.
+
+- App id: `android_app_id` in `app.json`. It must be the real one (`ca-app-pub-7092651892260667~...`),
+  not Google's sample (`ca-app-pub-3940256099942544~...`), before a store upload.
+- Ad unit ids: `unitIds` in `src/services/adService.ts`.
+
+Never tap live ads yourself: register your phone as a test device in AdMob first.
+Publish a consent message in AdMob (Privacy & messaging), or players in the EEA and UK get no ads.
 
 ## iOS
 

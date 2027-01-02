@@ -40,6 +40,8 @@ export type LevelConfig = {
   readonly emptyTubes: number;
   readonly capacity: number;
   readonly seed: number;
+  /** Colours stay hidden until they are on top (bonus levels). */
+  readonly mystery?: boolean;
 };
 
 export type Level = {

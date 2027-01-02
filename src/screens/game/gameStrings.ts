@@ -1,5 +1,8 @@
 export const gameStrings = {
   level: 'LEVEL',
+  bonus: 'BONUS',
+  bonusIntro: 'Bonus! Colours are hidden, rewards are bigger',
+  colors: 'colours',
   moves: 'Moves',
   undo: 'Undo',
   restart: 'Restart',
@@ -8,8 +11,12 @@ export const gameStrings = {
   stuckTitle: 'No moves left!',
   stuckBody: 'Undo, restart or add a tube',
   wonTitle: 'LEVEL COMPLETE',
+  bonusWonTitle: 'BONUS COMPLETE',
   next: 'NEXT',
-  noCoins: 'Not enough coins',
+  playBonus: 'BONUS',
+  bonusNow: 'Bonus level unlocked!',
+  bonusIn: (levels: number) =>
+    `Bonus level in ${levels} ${levels === 1 ? 'level' : 'levels'}`,
   noWayForward: 'No way forward from here. Try Undo!',
   hintNotNeeded: 'Nothing to hint right now',
   hintAlreadyShown: 'Follow the glowing tubes',
@@ -18,4 +25,25 @@ export const gameStrings = {
   restartTitle: 'Restart level?',
   restartBody: 'Your current moves on this level will be reset.',
   cancel: 'Cancel',
+  adOffers: {
+    hint: {
+      title: 'Not enough coins',
+      body: 'Watch a short ad to get a free hint?',
+    },
+    tube: {
+      title: 'Not enough coins',
+      body: 'Watch a short ad to get a free extra tube?',
+    },
+    undo: {
+      title: 'No undos left',
+      body: 'Watch a short ad to get 2 more undos?',
+    },
+  },
+  watchAd: 'Watch ad',
+  noThanks: 'No thanks',
+  adLoading: 'Loading...',
+  adUnavailable: 'No ad right now. Check your internet.',
+  adNotFinished: 'Watch the full ad to get the reward',
+  undosAdded: '2 undos added',
+  doubleCoins: 'DOUBLE COINS',
 } as const;

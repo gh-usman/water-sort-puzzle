@@ -1,19 +1,24 @@
 import {
   computeBoardLayout,
   computePourPose,
-  tubesPerRow,
+  rowSizes,
 } from '../src/screens/game/utils/boardLayout';
 import { starsFor } from '../src/game';
 
 describe('board layout', () => {
-  it('uses one row up to 6 tubes, then two', () => {
-    expect(tubesPerRow(5)).toBe(5);
-    expect(tubesPerRow(6)).toBe(6);
-    expect(tubesPerRow(14)).toBe(7);
-    expect(tubesPerRow(15)).toBe(8);
+  it('splits tubes evenly over the rows', () => {
+    expect(rowSizes(5, 1)).toEqual([5]);
+    expect(rowSizes(9, 2)).toEqual([5, 4]);
+    expect(rowSizes(17, 3)).toEqual([6, 6, 5]);
   });
 
-  it.each([5, 8, 14, 15])('fits %i tubes inside a 360pt board without overlap', count => {
+  it('keeps bottles big enough to tap on a full board', () => {
+    const layout = computeBoardLayout(17, 328, 500);
+    expect(layout.tubeWidth).toBeGreaterThan(34);
+    expect(layout.height).toBeLessThanOrEqual(500.01);
+  });
+
+  it.each([5, 8, 14, 17])('fits %i tubes inside a 360pt board without overlap', count => {
     const layout = computeBoardLayout(count, 360);
     expect(layout.frames).toHaveLength(count);
     layout.frames.forEach(f => {

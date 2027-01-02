@@ -55,7 +55,8 @@ export const ChunkyButton: FC<ChunkyButtonProps> = ({
     danger: colors.error,
     neutral: colors.surfaceElevated,
   }[color];
-  const text = color === 'neutral' ? colors.primary : '#FFFFFF';
+  const text =
+    color === 'neutral' && !theme.isDark ? colors.primary : '#FFFFFF';
   const edge = EDGE[size];
   const press = useSharedValue(0);
 

@@ -10,12 +10,10 @@ import {
 
 describe('generator', () => {
   it('ramps difficulty and caps at the max colours', () => {
-    expect(levelConfig(1).colors).toBe(3);
-    expect(levelConfig(5).colors).toBe(3);
-    expect(levelConfig(6).colors).toBe(4);
-    expect(levelConfig(120).colors).toBe(8);
-    expect(levelConfig(300).colors).toBe(11);
-    expect(levelConfig(301).colors).toBe(MAX_COLORS);
+    expect([1, 2, 3, 4, 6].map(id => levelConfig(id).colors)).toEqual([
+      3, 4, 5, 7, 8,
+    ]);
+    expect(levelConfig(51).colors).toBe(MAX_COLORS);
     expect(levelConfig(5000).colors).toBe(MAX_COLORS);
   });
 
@@ -26,10 +24,11 @@ describe('generator', () => {
 
   it('rejects bad level ids', () => {
     expect(() => generateLevel(0)).toThrow();
+    expect(() => generateLevel(-1.5)).toThrow();
     expect(() => generateLevel(1.5)).toThrow();
   });
 
-  it.each([1, 6, 16, 31, 51, 81, 121, 171, 231, 301, 1000])('level %i is valid and solvable', id => {
+  it.each([1, 4, 6, 9, 13, 18, 26, 36, 51, 100, 101, 1000, -1, -2, -5, -50])('level %i is valid and solvable', id => {
     const level = generateLevel(id);
     const { colors, emptyTubes, capacity } = level.config;
     const { tubes } = level.board;

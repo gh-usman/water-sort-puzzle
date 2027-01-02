@@ -19,14 +19,22 @@ import {
   Icon,
   RoundButton,
 } from '../../../components';
+import { BONUS_EVERY, isBonusLevel, levelsToBonus } from '../../../game';
 import { useTheme } from '../../../hooks';
 import { gameStrings } from '../gameStrings';
 
 type Props = {
   levelId: number;
+  /** Name of the level just won, such as "LEVEL 5". */
+  title: string;
+  nextIsBonus: boolean;
   moves: number;
   stars: 1 | 2 | 3;
   coins: number;
+  doubled: boolean;
+  adLoading: boolean;
+  /** Starts the ad that doubles the coins. */
+  onDouble: () => void;
   onNext: () => void;
   onReplay: () => void;
   onHome: () => void;
@@ -62,11 +70,49 @@ const BigStar: FC<{ filled: boolean; index: number }> = ({ filled, index }) => {
   );
 };
 
+/** One step per level, ending at the gift: how close the next bonus is. */
+const BonusProgress: FC<{ levelId: number }> = ({ levelId }) => {
+  const { colors } = useTheme();
+  const left = levelsToBonus(levelId) - 1;
+  const reached = left === 0;
+  return (
+    <View style={styles.bonus}>
+      <View style={styles.bonusSteps}>
+        {Array.from({ length: BONUS_EVERY }, (_, i) => (
+          <View
+            key={i}
+            style={[
+              styles.bonusStep,
+              {
+                backgroundColor:
+                  i < BONUS_EVERY - left ? colors.coin : colors.border,
+              },
+            ]}
+          />
+        ))}
+        <Icon
+          name="gift"
+          size={24}
+          color={reached ? colors.coin : colors.textMuted}
+        />
+      </View>
+      <AppText variant="caption" color={colors.textSecondary}>
+        {reached ? gameStrings.bonusNow : gameStrings.bonusIn(left)}
+      </AppText>
+    </View>
+  );
+};
+
 export const LevelCompleteCard: FC<Props> = ({
   levelId,
+  title,
+  nextIsBonus,
   moves,
   stars,
   coins,
+  doubled,
+  adLoading,
+  onDouble,
   onNext,
   onReplay,
   onHome,
@@ -125,7 +171,9 @@ export const LevelCompleteCard: FC<Props> = ({
           ]}
         >
           <AppText variant="h2" color="#FFFFFF" style={styles.ribbonText}>
-            {gameStrings.wonTitle}
+            {isBonusLevel(levelId)
+              ? gameStrings.bonusWonTitle
+              : gameStrings.wonTitle}
           </AppText>
         </View>
 
@@ -136,9 +184,7 @@ export const LevelCompleteCard: FC<Props> = ({
         </View>
 
         <AppText variant="body" color={colors.textSecondary}>
-          {`${
-            gameStrings.level
-          } ${levelId}  ·  ${moves} ${gameStrings.moves.toLowerCase()}`}
+          {`${title}  ·  ${moves} ${gameStrings.moves.toLowerCase()}`}
         </AppText>
 
         <Animated.View
@@ -149,6 +195,24 @@ export const LevelCompleteCard: FC<Props> = ({
           <AppText variant="h2">{`+${coins}`}</AppText>
         </Animated.View>
 
+        {!doubled && (
+          <Animated.View entering={ZoomIn.delay(1400).duration(260)}>
+            <ChunkyButton
+              label={
+                adLoading ? gameStrings.adLoading : gameStrings.doubleCoins
+              }
+              color="warning"
+              size="md"
+              disabled={adLoading}
+              onPress={onDouble}
+              icon={<Icon name="ad" size={20} color="#FFFFFF" />}
+              style={styles.double}
+            />
+          </Animated.View>
+        )}
+
+        {!isBonusLevel(levelId) && <BonusProgress levelId={levelId} />}
+
         <View style={styles.actions}>
           <RoundButton
             icon="home"
@@ -157,11 +221,17 @@ export const LevelCompleteCard: FC<Props> = ({
             accessibilityLabel="Home"
           />
           <ChunkyButton
-            label={gameStrings.next}
+            label={nextIsBonus ? gameStrings.playBonus : gameStrings.next}
             onPress={onNext}
-            color="success"
+            color={nextIsBonus ? 'warning' : 'success'}
             style={styles.next}
-            icon={<Icon name="play" size={20} color="#FFFFFF" />}
+            icon={
+              <Icon
+                name={nextIsBonus ? 'gift' : 'play'}
+                size={20}
+                color="#FFFFFF"
+              />
+            }
           />
           <RoundButton
             icon="restart"
@@ -226,5 +296,9 @@ const styles = StyleSheet.create({
     gap: 12,
     marginTop: 22,
   },
+  double: { marginTop: 14 },
+  bonus: { alignItems: 'center', marginTop: 16, gap: 4 },
+  bonusSteps: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  bonusStep: { width: 20, height: 8, borderRadius: 4 },
   next: { minWidth: 130 },
 });

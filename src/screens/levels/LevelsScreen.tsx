@@ -21,7 +21,13 @@ import {
   ScreenContainer,
   ScreenHeader,
 } from '../../components';
-import { colorsForLevel } from '../../game';
+import {
+  BONUS_EVERY,
+  bonusAfter,
+  bonusUnlockedBy,
+  colorsForLevel,
+  isBonusLevel,
+} from '../../game';
 import { useTheme } from '../../hooks';
 import { RootStackParamList } from '../../navigation/types';
 import { feedback } from '../../services/feedback';
@@ -33,12 +39,31 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Levels'>;
 
 const COLUMNS = 4;
 /** Show this many locked levels past the unlocked one, so there is something to chase. */
-const LOOK_AHEAD = 24;
+const LOOK_AHEAD = 21;
+/** Seven levels and their bonus level fill exactly two rows. */
+const BLOCK_CELLS = BONUS_EVERY + 1;
 
 /** Fixed row height so the list can jump straight to the current level. */
 const rowHeight = (cellSize: number) => cellSize * 0.8 + 42;
 
 type LevelState = 'done' | 'current' | 'locked';
+
+const levelState = (
+  levelId: number,
+  unlockedLevel: number,
+  stars: number,
+): LevelState => {
+  if (isBonusLevel(levelId)) {
+    if (unlockedLevel <= bonusUnlockedBy(levelId)) {
+      return 'locked';
+    }
+    return stars > 0 ? 'done' : 'current';
+  }
+  if (levelId === unlockedLevel) {
+    return 'current';
+  }
+  return levelId < unlockedLevel ? 'done' : 'locked';
+};
 
 type LevelCellProps = {
   levelId: number;
@@ -74,9 +99,12 @@ const LevelCellBase: FC<LevelCellProps> = ({
     transform: [{ scale: pulse.value }],
   }));
 
+  const bonus = isBonusLevel(levelId);
   const face =
     state === 'locked'
       ? colors.border
+      : bonus
+      ? colors.coin
       : state === 'current'
       ? colors.secondary
       : colors.primary;
@@ -90,7 +118,11 @@ const LevelCellBase: FC<LevelCellProps> = ({
         onOpen(levelId);
       }}
       style={[styles.cell, { width: size, height: rowHeight(size) }]}
-      accessibilityLabel={`${levelsStrings.level} ${levelId}`}
+      accessibilityLabel={
+        bonus
+          ? `${levelsStrings.bonusAfter} ${bonusUnlockedBy(levelId)}`
+          : `${levelsStrings.level} ${levelId}`
+      }
     >
       <Animated.View style={pulseStyle}>
         <View
@@ -114,7 +146,13 @@ const LevelCellBase: FC<LevelCellProps> = ({
               },
             ]}
           >
-            {state === 'locked' ? (
+            {bonus ? (
+              <Icon
+                name="gift"
+                size={32}
+                color={state === 'locked' ? colors.textMuted : '#FFFFFF'}
+              />
+            ) : state === 'locked' ? (
               <Icon name="lock" size={22} color={colors.textMuted} />
             ) : (
               <AppText variant="h2" color="#FFFFFF">
@@ -147,9 +185,14 @@ export const LevelsScreen: FC<Props> = ({ navigation }) => {
   const starsByLevel = useProgressStore(s => s.stars);
   const cellSize = (width - theme.spacing.lg * 2) / COLUMNS;
 
-  const total = Math.ceil((unlockedLevel + LOOK_AHEAD) / COLUMNS) * COLUMNS;
+  const total =
+    Math.ceil((unlockedLevel + LOOK_AHEAD) / BONUS_EVERY) * BONUS_EVERY;
   const levels = useMemo(
-    () => Array.from({ length: total }, (_, i) => i + 1),
+    () =>
+      Array.from({ length: total }, (_, i) => i + 1).flatMap(id => {
+        const bonus = bonusAfter(id);
+        return bonus === null ? [id] : [id, bonus];
+      }),
     [total],
   );
 
@@ -162,13 +205,7 @@ export const LevelsScreen: FC<Props> = ({ navigation }) => {
     ({ item }: { item: number }) => (
       <LevelCell
         levelId={item}
-        state={
-          item < unlockedLevel
-            ? 'done'
-            : item === unlockedLevel
-            ? 'current'
-            : 'locked'
-        }
+        state={levelState(item, unlockedLevel, starsByLevel[item] ?? 0)}
         stars={starsByLevel[item] ?? 0}
         size={cellSize}
         onOpen={openLevel}
@@ -178,7 +215,9 @@ export const LevelsScreen: FC<Props> = ({ navigation }) => {
   );
 
   const totalStars = Object.values(starsByLevel).reduce((a, b) => a + b, 0);
-  const firstRow = Math.max(0, Math.floor((unlockedLevel - 1) / COLUMNS) - 2);
+  const block = Math.floor((unlockedLevel - 1) / BONUS_EVERY);
+  const cell = block * BLOCK_CELLS + ((unlockedLevel - 1) % BONUS_EVERY);
+  const firstRow = Math.max(0, Math.floor(cell / COLUMNS) - 2);
 
   return (
     <ScreenContainer>
@@ -205,10 +244,11 @@ export const LevelsScreen: FC<Props> = ({ navigation }) => {
         keyExtractor={String}
         numColumns={COLUMNS}
         renderItem={renderLevel}
-        initialScrollIndex={firstRow * COLUMNS}
+        // With numColumns, FlatList counts rows here, not levels.
+        initialScrollIndex={firstRow}
         getItemLayout={(_, index) => ({
           length: rowHeight(cellSize),
-          offset: rowHeight(cellSize) * Math.floor(index / COLUMNS),
+          offset: rowHeight(cellSize) * index,
           index,
         })}
         showsVerticalScrollIndicator={false}

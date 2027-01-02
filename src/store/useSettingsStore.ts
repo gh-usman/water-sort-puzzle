@@ -22,6 +22,17 @@ export const useSettingsStore = create<SettingsState>()(
       toggleSound: () => set(s => ({ soundEnabled: !s.soundEnabled })),
       toggleHaptics: () => set(s => ({ hapticsEnabled: !s.hapticsEnabled })),
     }),
-    { name: storageKeys.settings, storage: zustandStorage },
+    {
+      name: storageKeys.settings,
+      storage: zustandStorage,
+      version: 1,
+      // Version 0 had Light as the default, so move those players to Galaxy.
+      migrate: saved => {
+        const settings = saved as SettingsState;
+        return settings.themeName === 'light'
+          ? { ...settings, themeName: DEFAULT_THEME }
+          : settings;
+      },
+    },
   ),
 );

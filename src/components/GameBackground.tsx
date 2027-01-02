@@ -3,8 +3,13 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import {
   Canvas,
   Circle,
+  Group,
   LinearGradient,
+  Path,
+  RadialGradient,
   Rect,
+  RoundedRect,
+  Skia,
   vec,
 } from '@shopify/react-native-skia';
 import { useIsFocused } from '@react-navigation/native';
@@ -21,9 +26,20 @@ import Animated, {
 import { createRng } from '../game/random';
 import { useTheme } from '../hooks';
 import { withAlpha } from '../util/helper';
+import { liquidColors } from '../util/theme';
 
 const BUBBLES = 12;
 const LOOP_MS = 18000;
+const STARS = 70;
+/** Diagonal light streaks on dark themes, as shares of the screen. */
+const STREAKS = [
+  { x: 0.02, y: 0.16, length: 0.3, width: 26, color: '#FF4FC8' },
+  { x: 0.12, y: 0.2, length: 0.2, width: 14, color: '#A033FF' },
+  { x: 0.86, y: 0.2, length: 0.26, width: 20, color: '#3CCBFF' },
+  { x: 0.04, y: 0.74, length: 0.22, width: 16, color: '#3CCBFF' },
+  { x: 0.8, y: 0.8, length: 0.32, width: 28, color: '#A033FF' },
+  { x: 0.93, y: 0.72, length: 0.18, width: 12, color: '#FF4FC8' },
+];
 
 type BubbleSpec = { x: number; r: number; offset: number; sway: number };
 
@@ -54,8 +70,8 @@ const Bubble: FC<{
           width: spec.r * 2,
           height: spec.r * 2,
           borderRadius: spec.r,
-          borderColor: withAlpha(color, 0.16),
-          backgroundColor: withAlpha(color, 0.06),
+          borderColor: withAlpha(color, 0.28),
+          backgroundColor: withAlpha(color, 0.1),
         },
         style,
       ]}
@@ -71,7 +87,7 @@ const Bubble: FC<{
  */
 export const GameBackground: FC = () => {
   const { width, height } = useWindowDimensions();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const t = useSharedValue(0);
   // Screens under the current one stay mounted: only animate when visible.
   const focused = useIsFocused();
@@ -107,6 +123,25 @@ export const GameBackground: FC = () => {
     }));
   }, [width]);
 
+  const stars = useMemo(() => {
+    const rng = createRng(7);
+    const path = Skia.PathBuilder.Make();
+    for (let i = 0; i < STARS; i++) {
+      path.addCircle(rng() * width, rng() * height, 0.6 + rng() * 1.3);
+    }
+    return path.detach();
+  }, [width, height]);
+
+  const glows = [
+    { x: width * 0.1, y: height * 0.12, r: width * 0.7, color: colors.primary },
+    {
+      x: width * 0.95,
+      y: height * 0.6,
+      r: width * 0.75,
+      color: colors.secondary,
+    },
+  ];
+
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <Canvas style={StyleSheet.absoluteFill}>
@@ -117,21 +152,39 @@ export const GameBackground: FC = () => {
             colors={colors.backgroundGradient}
           />
         </Rect>
-        {/* big soft glows */}
-        <Circle
-          cx={width * 0.1}
-          cy={height * 0.12}
-          r={width * 0.45}
-          color={colors.primary}
-          opacity={0.08}
-        />
-        <Circle
-          cx={width * 0.95}
-          cy={height * 0.55}
-          r={width * 0.5}
-          color={colors.secondary}
-          opacity={0.08}
-        />
+        {glows.map(g => (
+          <Circle key={g.color} cx={g.x} cy={g.y} r={g.r}>
+            <RadialGradient
+              c={vec(g.x, g.y)}
+              r={g.r}
+              colors={[
+                withAlpha(g.color, isDark ? 0.4 : 0.22),
+                withAlpha(g.color, 0),
+              ]}
+            />
+          </Circle>
+        ))}
+        {isDark &&
+          STREAKS.map(s => {
+            const origin = vec(s.x * width, s.y * height);
+            return (
+              <Group
+                key={`${s.x}-${s.y}`}
+                origin={origin}
+                transform={[{ rotate: Math.PI / 5 }]}
+              >
+                <RoundedRect
+                  x={origin.x - s.width / 2}
+                  y={origin.y - (s.length * height) / 2}
+                  width={s.width}
+                  height={s.length * height}
+                  r={s.width / 2}
+                  color={withAlpha(s.color, 0.14)}
+                />
+              </Group>
+            );
+          })}
+        {isDark && <Path path={stars} color="rgba(255,255,255,0.55)" />}
       </Canvas>
       {bubbles.map((spec, i) => (
         <Bubble
@@ -139,7 +192,7 @@ export const GameBackground: FC = () => {
           spec={spec}
           t={t}
           height={height}
-          color={colors.primary}
+          color={isDark ? liquidColors[i % 8] : colors.primary}
         />
       ))}
     </View>

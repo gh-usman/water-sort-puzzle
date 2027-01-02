@@ -22,6 +22,7 @@ import {
   RoundButton,
   ScreenContainer,
 } from '../../components';
+import { bonusNumber, isBonusLevel, levelToPlay } from '../../game';
 import { useTheme } from '../../hooks';
 import { RootStackParamList } from '../../navigation/types';
 import { useProgressStore } from '../../store';
@@ -30,11 +31,12 @@ import { homeStrings } from './homeStrings';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
+const [RED, BLUE, YELLOW, GREEN, PURPLE, ORANGE, PINK, SKY] = liquidColors;
 const LOGO_TUBES = [
-  [liquidColors[5], liquidColors[0], liquidColors[5], liquidColors[2]],
-  [liquidColors[2], liquidColors[2], liquidColors[2], liquidColors[2]],
-  [liquidColors[0], liquidColors[7], liquidColors[3], liquidColors[0]],
-  [liquidColors[3], liquidColors[3], liquidColors[3]],
+  [PURPLE, SKY, PINK, YELLOW],
+  [ORANGE, ORANGE, ORANGE, ORANGE],
+  [BLUE, GREEN, RED],
+  [PINK, PINK, PURPLE, SKY],
 ];
 
 /** One logo tube that bobs gently, each a little out of step. */
@@ -65,7 +67,7 @@ const BobbingTube: FC<{
   }));
   return (
     <Animated.View style={style}>
-      <MiniTube colors={colors} width={34} height={110} />
+      <MiniTube colors={colors} width={44} height={140} />
     </Animated.View>
   );
 };
@@ -73,7 +75,10 @@ const BobbingTube: FC<{
 export const HomeScreen: FC<Props> = ({ navigation }) => {
   const theme = useTheme();
   const { colors } = theme;
-  const unlockedLevel = useProgressStore(s => s.unlockedLevel);
+  const playLevel = useProgressStore(s =>
+    levelToPlay(s.unlockedLevel, s.stars),
+  );
+  const titleShadow = theme.isDark ? '#C2410C' : colors.primarySoft;
   const pulse = useSharedValue(1);
   // Home stays mounted under other screens: animate only while visible.
   const focused = useIsFocused();
@@ -114,8 +119,11 @@ export const HomeScreen: FC<Props> = ({ navigation }) => {
         >
           <AppText
             variant="hero"
-            color={colors.primary}
-            style={[styles.logoText, { textShadowColor: colors.primarySoft }]}
+            color={theme.isDark ? colors.star : colors.primary}
+            style={[
+              styles.logoText,
+              { textShadowColor: titleShadow },
+            ]}
           >
             {homeStrings.titleTop}
           </AppText>
@@ -148,9 +156,7 @@ export const HomeScreen: FC<Props> = ({ navigation }) => {
       >
         <Animated.View style={pulseStyle}>
           <ChunkyButton
-            onPress={() =>
-              navigation.navigate('Game', { levelId: unlockedLevel })
-            }
+            onPress={() => navigation.navigate('Game', { levelId: playLevel })}
             icon={<Icon name="play" size={26} color="#FFFFFF" />}
             style={styles.play}
           >
@@ -159,7 +165,9 @@ export const HomeScreen: FC<Props> = ({ navigation }) => {
                 {homeStrings.play}
               </AppText>
               <AppText variant="caption" color="rgba(255,255,255,0.85)">
-                {`${homeStrings.level} ${unlockedLevel}`}
+                {isBonusLevel(playLevel)
+                  ? `${homeStrings.bonus} ${bonusNumber(playLevel)}`
+                  : `${homeStrings.level} ${playLevel}`}
               </AppText>
             </View>
           </ChunkyButton>

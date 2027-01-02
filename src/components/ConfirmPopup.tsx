@@ -13,6 +13,9 @@ type ConfirmPopupProps = {
   body: string;
   cancelLabel: string;
   confirmLabel: string;
+  /** 'danger' for things that lose progress, 'success' for an offer. */
+  tone?: 'danger' | 'success';
+  confirmDisabled?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 };
@@ -28,6 +31,8 @@ export const ConfirmPopup: FC<ConfirmPopupProps> = ({
   body,
   cancelLabel,
   confirmLabel,
+  tone = 'danger',
+  confirmDisabled = false,
   onCancel,
   onConfirm,
 }) => {
@@ -64,7 +69,11 @@ export const ConfirmPopup: FC<ConfirmPopupProps> = ({
             style={[
               styles.badge,
               theme.shadow(2),
-              { backgroundColor: colors.error, borderColor: colors.surface },
+              {
+                backgroundColor:
+                  tone === 'danger' ? colors.error : colors.success,
+                borderColor: colors.surface,
+              },
             ]}
           >
             <Icon name={icon} size={30} color="#FFFFFF" />
@@ -89,8 +98,9 @@ export const ConfirmPopup: FC<ConfirmPopupProps> = ({
             />
             <ChunkyButton
               label={confirmLabel}
-              color="danger"
+              color={tone}
               size="md"
+              disabled={confirmDisabled}
               onPress={onConfirm}
               style={styles.action}
             />

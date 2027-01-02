@@ -4,11 +4,13 @@ import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { MainNav } from './src/navigation';
-import { soundService } from './src/services';
+import { adService, playGamesService, soundService } from './src/services';
 
 function App() {
   useEffect(() => {
     soundService.init();
+    playGamesService.refresh();
+    adService.init();
   }, []);
 
   return (

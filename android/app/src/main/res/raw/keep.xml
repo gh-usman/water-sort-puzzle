@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- JS opens bundled sounds and images by name, so the resource shrinker cannot see they are used. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/src_assets_*,@drawable/src_assets_*,@drawable/node_modules_*" />

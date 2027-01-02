@@ -3,7 +3,13 @@
  * Each theme has the same keys, so screens never care which one is active.
  */
 
-export type ThemeName = 'light' | 'dark' | 'ocean' | 'sunset' | 'forest';
+export type ThemeName =
+  | 'galaxy'
+  | 'light'
+  | 'dark'
+  | 'ocean'
+  | 'sunset'
+  | 'forest';
 
 export type ThemeColors = {
   primary: string;
@@ -49,6 +55,28 @@ const shared = {
 };
 
 export const palettes: Record<ThemeName, ThemeColors> = {
+  galaxy: {
+    ...shared,
+    primary: '#A03CFF',
+    primaryDark: '#7A1FE0',
+    primarySoft: '#4A2B94',
+    secondary: '#00C8D7',
+    secondarySoft: '#12486E',
+    background: '#1B0B42',
+    backgroundGradient: ['#45107A', '#0B1246'],
+    surface: '#2D1B66',
+    surfaceElevated: '#4A2F9E',
+    border: '#5A41A8',
+    textPrimary: '#FFFFFF',
+    textSecondary: '#DACFFF',
+    textMuted: '#A597DC',
+    tubeGlass: 'rgba(190, 205, 255, 0.10)',
+    tubeBorder: 'rgba(182, 210, 255, 0.85)',
+    tubeHighlight: 'rgba(255, 255, 255, 0.75)',
+    tubeSelected: '#FFE14D',
+    overlay: 'rgba(8, 2, 30, 0.72)',
+    shadow: '#05010F',
+  },
   light: {
     ...shared,
     primary: '#6C63FF',
@@ -162,23 +190,25 @@ export const palettes: Record<ThemeName, ThemeColors> = {
 };
 
 /**
- * Liquid colours used inside the tubes. Same across all themes so a level
- * always looks the same. Picked to stay distinct for colour-blind players
- * when paired with the pattern markers we add later.
+ * Liquid colours used inside the bottles. Same across all themes so a level
+ * always looks the same. A level with n colours uses the first n, so the
+ * easiest ones to tell apart come first.
  */
 export const liquidColors = [
-  '#FF4D6D', // red
-  '#FF9F1C', // orange
-  '#FFD23F', // yellow
-  '#3BCEAC', // mint
-  '#22C55E', // green
-  '#3A86FF', // blue
-  '#6C63FF', // indigo
-  '#B15EFF', // purple
-  '#FF70D3', // pink
-  '#8D6E63', // brown
-  '#00BBF9', // sky
-  '#9CA3AF', // grey
+  '#F5132F', // red
+  '#1259FF', // blue
+  '#FFD60A', // yellow
+  '#16A81E', // green
+  '#A033FF', // purple
+  '#FF7A00', // orange
+  '#FF4FC8', // pink
+  '#3CCBFF', // sky
+  '#8A4A1F', // brown
+  '#00C2A0', // teal
+  '#B4F000', // lime
+  '#3A1C9E', // indigo
+  '#EEF2FF', // white
+  '#FFAE8F', // peach
 ] as const;
 
 export type LiquidColor = (typeof liquidColors)[number];

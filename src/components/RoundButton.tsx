@@ -42,7 +42,8 @@ export const RoundButton: FC<RoundButtonProps> = ({
     neutral: colors.surfaceElevated,
     warning: colors.coin,
   }[color];
-  const iconColor = color === 'neutral' ? colors.primary : '#FFFFFF';
+  const iconColor =
+    color === 'neutral' && !theme.isDark ? colors.primary : '#FFFFFF';
   const edge = Math.round(size * 0.09);
   const press = useSharedValue(0);
   const faceStyle = useAnimatedStyle(() => ({

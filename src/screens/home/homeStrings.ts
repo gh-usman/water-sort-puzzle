@@ -4,6 +4,7 @@ export const homeStrings = {
   tag: 'PUZZLE',
   play: 'PLAY',
   level: 'Level',
+  bonus: 'Bonus level',
   levels: 'Levels',
   themes: 'Themes',
   settings: 'Settings',

@@ -1,4 +1,4 @@
-import { buildTheme, palettes, themeNames } from '../src/util/theme';
+import { buildTheme, DEFAULT_THEME, liquidColors, palettes, themeNames } from '../src/util/theme';
 
 describe('theme', () => {
   it('every theme has the same colour keys as light', () => {
@@ -10,11 +10,18 @@ describe('theme', () => {
 
   it('builds a theme object', () => {
     expect(buildTheme('dark').isDark).toBe(true);
+    expect(buildTheme(DEFAULT_THEME).isDark).toBe(true);
     expect(buildTheme('light').colors.primary).toBe('#6C63FF');
   });
 });
 
+import { MAX_COLORS } from '../src/game';
 import { shade, withAlpha } from '../src/util/helper';
+
+it('has a different liquid for every colour the generator can use', () => {
+  expect(new Set(liquidColors).size).toBe(liquidColors.length);
+  expect(liquidColors.length).toBeGreaterThanOrEqual(MAX_COLORS);
+});
 
 describe('colour helpers', () => {
   it('darkens and lightens', () => {

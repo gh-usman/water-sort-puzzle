@@ -3,6 +3,8 @@
  * tube goes when it pours. No React here, so it is easy to test.
  */
 
+import { BOTTLE_RATIO, FULL_LINE_RATIO } from '../../../util/bottle';
+
 export type Point = { x: number; y: number };
 
 export type TubeFrame = {
@@ -19,50 +21,65 @@ export type BoardLayout = {
   height: number;
 };
 
-const TUBE_RATIO = 190 / 54; // height / width
-const MAX_TUBE_WIDTH = 54;
-const MIN_GAP = 10;
-const ROW_GAP_RATIO = 0.35; // of tube height
+const MAX_TUBE_WIDTH = 62;
+const MIN_GAP = 7;
+const ROW_GAP_RATIO = 0.22; // of tube height
+const MAX_ROWS = 3;
 /** Room above the top row for a tilted tube during a pour. */
 export const TOP_ROOM_RATIO = 0.55;
 
-/** Tubes per row: one row up to 6 tubes, two rows after that. */
-export const tubesPerRow = (count: number): number =>
-  count <= 6 ? count : Math.ceil(count / 2);
+/** Tubes in each row, as even as possible, with the longer rows on top. */
+export const rowSizes = (count: number, rows: number): number[] =>
+  Array.from(
+    { length: rows },
+    (_, row) => Math.floor(count / rows) + (row < count % rows ? 1 : 0),
+  );
 
+/** Widest tube that still fits when the board has this many rows. */
+const fittingWidth = (
+  count: number,
+  rows: number,
+  availableWidth: number,
+  availableHeight: number,
+): number => {
+  const cols = Math.ceil(count / rows);
+  const byWidth = (availableWidth - MIN_GAP * (cols + 1)) / cols;
+  const heightFactor = TOP_ROOM_RATIO + rows + (rows - 1) * ROW_GAP_RATIO;
+  const byHeight = availableHeight / (heightFactor * BOTTLE_RATIO);
+  return Math.max(16, Math.min(MAX_TUBE_WIDTH, byWidth, byHeight));
+};
+
+/** Places the tubes in the number of rows that makes them biggest. */
 export const computeBoardLayout = (
   count: number,
   availableWidth: number,
-  availableHeight?: number,
+  availableHeight = Number.POSITIVE_INFINITY,
 ): BoardLayout => {
-  const cols = Math.max(tubesPerRow(count), 1);
-  const rows = Math.ceil(count / cols);
-  const maxWidthFromWidth =
-    (availableWidth - MIN_GAP * (cols + 1)) / (cols * 1.15);
-  const heightFactor = TOP_ROOM_RATIO + rows + (rows - 1) * ROW_GAP_RATIO;
-  const maxWidthFromHeight =
-    availableHeight && availableHeight > 0
-      ? availableHeight / (heightFactor * TUBE_RATIO)
-      : Number.POSITIVE_INFINITY;
-  const tubeWidth = Math.max(
-    16,
-    Math.min(MAX_TUBE_WIDTH, maxWidthFromWidth, maxWidthFromHeight),
-  );
-  const tubeHeight = tubeWidth * TUBE_RATIO;
+  let rows = 1;
+  let tubeWidth = 0;
+  for (let option = 1; option <= Math.min(MAX_ROWS, count); option++) {
+    const fitting = fittingWidth(
+      count,
+      option,
+      availableWidth,
+      availableHeight,
+    );
+    if (fitting > tubeWidth) {
+      rows = option;
+      tubeWidth = fitting;
+    }
+  }
+  const tubeHeight = tubeWidth * BOTTLE_RATIO;
   const rowGap = tubeHeight * ROW_GAP_RATIO;
   const topRoom = tubeHeight * TOP_ROOM_RATIO;
 
-  const frames: TubeFrame[] = [];
-  for (let i = 0; i < count; i++) {
-    const row = Math.floor(i / cols);
-    const inRow = row === rows - 1 ? count - row * cols : cols;
-    const col = i - row * cols;
+  const frames = rowSizes(count, rows).flatMap((inRow, row) => {
     const gap = (availableWidth - inRow * tubeWidth) / (inRow + 1);
-    frames.push({
+    return Array.from({ length: inRow }, (_, col) => ({
       x: gap + col * (tubeWidth + gap),
       y: topRoom + row * (tubeHeight + rowGap),
-    });
-  }
+    }));
+  });
 
   return {
     tubeWidth,
@@ -133,7 +150,7 @@ export const computePourPose = (
 
 /** Vertical geometry of liquid inside a tube, shared by drawing and the pour stream. */
 export const liquidMetrics = (tubeHeight: number, capacity: number) => {
-  const topSpace = tubeHeight * 0.1;
+  const topSpace = tubeHeight * FULL_LINE_RATIO;
   const bottomInset = 3;
   const segmentHeight = (tubeHeight - topSpace - bottomInset) / capacity;
   return { topSpace, bottomInset, segmentHeight };

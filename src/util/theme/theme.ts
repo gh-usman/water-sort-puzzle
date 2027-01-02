@@ -21,6 +21,7 @@ export type AppTheme = {
 };
 
 export const themeLabels: Record<ThemeName, string> = {
+  galaxy: 'Galaxy',
   light: 'Light',
   dark: 'Dark',
   ocean: 'Ocean',
@@ -34,7 +35,7 @@ export const buildTheme = (name: ThemeName): AppTheme => {
   const colors = palettes[name];
   return {
     name,
-    isDark: name === 'dark',
+    isDark: name === 'dark' || name === 'galaxy',
     colors,
     typography,
     spacing,
@@ -45,4 +46,4 @@ export const buildTheme = (name: ThemeName): AppTheme => {
   };
 };
 
-export const DEFAULT_THEME: ThemeName = 'light';
+export const DEFAULT_THEME: ThemeName = 'galaxy';

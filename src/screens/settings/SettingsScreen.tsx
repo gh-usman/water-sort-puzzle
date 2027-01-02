@@ -1,4 +1,4 @@
-import React, { FC, useEffect, useState } from 'react';
+import React, { FC, useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import Animated, {
@@ -14,10 +14,12 @@ import {
   IconName,
   ScreenContainer,
   ScreenHeader,
+  Toast,
 } from '../../components';
 import { useTheme } from '../../hooks';
 import { RootStackParamList } from '../../navigation/types';
 import { feedback } from '../../services/feedback';
+import { adService, playGamesService, usePlayGamesStore } from '../../services';
 import { useGameStore, useProgressStore, useSettingsStore } from '../../store';
 import { themeLabels } from '../../util/theme';
 import { settingsStrings } from './settingsStrings';
@@ -26,6 +28,12 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Settings'>;
 
 const TRACK_W = 58;
 const KNOB = 26;
+
+const playGamesLabels = {
+  checking: settingsStrings.playGamesChecking,
+  signedIn: settingsStrings.playGamesConnected,
+  signedOut: settingsStrings.playGamesSignIn,
+} as const;
 
 const Toggle: FC<{ value: boolean }> = ({ value }) => {
   const { colors } = useTheme();
@@ -89,6 +97,35 @@ export const SettingsScreen: FC<Props> = ({ navigation }) => {
     feedback.click();
   };
 
+  const playGames = usePlayGamesStore(s => s.status);
+  const [toast, setToast] = useState<string | null>(null);
+  const hideToast = useCallback(() => setToast(null), []);
+  const handlePlayGames = async () => {
+    feedback.click();
+    if (!(await playGamesService.signIn())) {
+      setToast(settingsStrings.playGamesFailed);
+    }
+  };
+
+  const [adPrivacy, setAdPrivacy] = useState(false);
+  useEffect(() => {
+    let mounted = true;
+    adService.needsPrivacyOptions().then(needed => {
+      if (mounted) {
+        setAdPrivacy(needed);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+  const handleAdPrivacy = async () => {
+    feedback.click();
+    if (!(await adService.showPrivacyOptions())) {
+      setToast(settingsStrings.adPrivacyFailed);
+    }
+  };
+
   const [askReset, setAskReset] = useState(false);
   const handleReset = () => {
     setAskReset(false);
@@ -126,6 +163,17 @@ export const SettingsScreen: FC<Props> = ({ navigation }) => {
             {themeLabels[settings.themeName]} ›
           </AppText>
         </Row>
+        {playGames !== 'unavailable' && (
+          <Row
+            icon="gamepad"
+            label={settingsStrings.playGames}
+            onPress={playGames === 'signedOut' ? handlePlayGames : undefined}
+          >
+            <AppText variant="bodyBold" color={theme.colors.primary}>
+              {playGamesLabels[playGames]}
+            </AppText>
+          </Row>
+        )}
         <Row
           icon="lock"
           label={settingsStrings.privacy}
@@ -135,6 +183,17 @@ export const SettingsScreen: FC<Props> = ({ navigation }) => {
             ›
           </AppText>
         </Row>
+        {adPrivacy && (
+          <Row
+            icon="ad"
+            label={settingsStrings.adPrivacy}
+            onPress={handleAdPrivacy}
+          >
+            <AppText variant="bodyBold" color={theme.colors.primary}>
+              ›
+            </AppText>
+          </Row>
+        )}
       </View>
 
       <View style={styles.footer}>
@@ -154,6 +213,7 @@ export const SettingsScreen: FC<Props> = ({ navigation }) => {
         </AppText>
       </View>
 
+      <Toast message={toast} onHide={hideToast} />
       <ConfirmPopup
         visible={askReset}
         icon="trash"

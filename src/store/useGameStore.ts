@@ -1,17 +1,20 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import {
+  Board,
+  Move,
   addEmptyTube,
+  addUndos,
   createSession,
   GameSession,
   generateLevel,
-  getHint,
   isSessionWon,
   isStuck,
   Level,
   moveCount,
   playMove,
   restart,
+  solve,
   starsFor,
   undo,
 } from '../game';
@@ -26,7 +29,19 @@ export type GameStatus = 'playing' | 'won' | 'stuck';
 
 export type ActiveHint = { from: number; to: number };
 
-export type WinResult = { stars: 1 | 2 | 3; coins: number; moves: number };
+export type WinResult = {
+  stars: 1 | 2 | 3;
+  /** Coins this win paid, including the doubled part. */
+  coins: number;
+  moves: number;
+  doubled: boolean;
+};
+
+/** How a hint or tube is paid for: coins, or a rewarded ad already watched. */
+export type Payment = 'coins' | 'ad';
+
+/** Undos one rewarded ad gives. */
+export const AD_UNDOS = 2;
 
 /** Why a paid action did not happen, so the UI can say so. */
 export type ActionResult =
@@ -36,7 +51,11 @@ export type ActionResult =
   | 'no-way-forward'
   | 'already-shown';
 
-const HINT_NODE_LIMIT = 60_000;
+/** Low enough that a hint never freezes a slow phone. */
+const HINT_NODE_LIMIT = 15_000;
+
+/** The rest of a solution, good only while the board is still `board`. */
+type HintPlan = { board: Board; moves: readonly Move[] };
 
 type GameState = {
   level: Level | null;
@@ -44,14 +63,23 @@ type GameState = {
   status: GameStatus;
   extraTubeUsed: boolean;
   hint: ActiveHint | null;
+  /**
+   * Solution the hints follow. Solving again for each hint can go in circles,
+   * because every new solution may start by taking back the last move.
+   */
+  hintPlan: HintPlan | null;
   win: WinResult | null;
   loadLevel: (levelId: number, force?: boolean) => void;
   clearSession: () => void;
   commitMove: (from: number, to: number) => void;
   undoMove: () => void;
+  /** Reward of the undo ad. */
+  refillUndos: () => void;
+  /** Reward of the double coins ad. Pays once per win. */
+  doubleWinCoins: () => void;
   restartLevel: () => void;
-  addExtraTube: () => ActionResult;
-  requestHint: () => ActionResult;
+  addExtraTube: (payment?: Payment) => ActionResult;
+  requestHint: (payment?: Payment) => ActionResult;
 };
 
 const statusOf = (session: GameSession): GameStatus => {
@@ -69,6 +97,7 @@ export const useGameStore = create<GameState>()(
       status: 'playing',
       extraTubeUsed: false,
       hint: null,
+      hintPlan: null,
       win: null,
 
       loadLevel: (levelId, force = false) => {
@@ -105,7 +134,7 @@ export const useGameStore = create<GameState>()(
         }),
 
       commitMove: (from, to) => {
-        const { session, level } = get();
+        const { session, level, hintPlan } = get();
         if (!session || !level) {
           return;
         }
@@ -118,9 +147,18 @@ export const useGameStore = create<GameState>()(
           const coins = useProgressStore
             .getState()
             .completeLevel(level.id, stars);
-          win = { stars, coins, moves };
+          win = { stars, coins, moves, doubled: false };
         }
-        set({ session: next, status, hint: null, win });
+        const [planned, ...rest] =
+          hintPlan?.board === session.board ? hintPlan.moves : [];
+        const followsPlan = planned?.from === from && planned.to === to;
+        set({
+          session: next,
+          status,
+          hint: null,
+          hintPlan: followsPlan ? { board: next.board, moves: rest } : null,
+          win,
+        });
       },
 
       undoMove: () => {
@@ -130,6 +168,22 @@ export const useGameStore = create<GameState>()(
         }
         const next = undo(session);
         set({ session: next, status: statusOf(next), hint: null });
+      },
+
+      refillUndos: () => {
+        const { session } = get();
+        if (session) {
+          set({ session: addUndos(session, AD_UNDOS) });
+        }
+      },
+
+      doubleWinCoins: () => {
+        const { win } = get();
+        if (!win || win.doubled) {
+          return;
+        }
+        useProgressStore.getState().addCoins(win.coins);
+        set({ win: { ...win, coins: win.coins * 2, doubled: true } });
       },
 
       restartLevel: () => {
@@ -146,12 +200,15 @@ export const useGameStore = create<GameState>()(
         });
       },
 
-      addExtraTube: () => {
+      addExtraTube: (payment = 'coins') => {
         const { session, extraTubeUsed } = get();
         if (!session || extraTubeUsed) {
           return 'not-needed';
         }
-        if (!useProgressStore.getState().spendCoins(EXTRA_TUBE_COST)) {
+        if (
+          payment === 'coins' &&
+          !useProgressStore.getState().spendCoins(EXTRA_TUBE_COST)
+        ) {
           return 'no-coins';
         }
         const board = addEmptyTube(session.board);
@@ -170,23 +227,31 @@ export const useGameStore = create<GameState>()(
         return 'ok';
       },
 
-      requestHint: () => {
-        const { session, status, hint: activeHint } = get();
+      requestHint: (payment = 'coins') => {
+        const { session, status, hint: activeHint, hintPlan } = get();
         if (!session || status === 'won') {
           return 'not-needed';
         }
         if (activeHint !== null) {
           return 'already-shown';
         }
-        const hint = getHint(session.board, HINT_NODE_LIMIT);
-        if (hint.kind !== 'move') {
-          // Free: tell the player to undo instead of charging for nothing.
-          return hint.kind === 'undo' ? 'no-way-forward' : 'not-needed';
+        let plan = hintPlan;
+        if (plan?.board !== session.board) {
+          const solution = solve(session.board, HINT_NODE_LIMIT);
+          if (solution.status !== 'solved') {
+            // Free: tell the player to undo instead of charging for nothing.
+            return 'no-way-forward';
+          }
+          plan = { board: session.board, moves: solution.moves };
         }
-        if (!useProgressStore.getState().spendCoins(HINT_COST)) {
+        const [next] = plan.moves;
+        if (
+          payment === 'coins' &&
+          !useProgressStore.getState().spendCoins(HINT_COST)
+        ) {
           return 'no-coins';
         }
-        set({ hint: { from: hint.from, to: hint.to } });
+        set({ hint: { from: next.from, to: next.to }, hintPlan: plan });
         return 'ok';
       },
     }),
@@ -195,7 +260,12 @@ export const useGameStore = create<GameState>()(
       storage: zustandStorage,
       partialize: state =>
         state.status === 'won'
-          ? { level: null, session: null, status: 'playing', extraTubeUsed: false }
+          ? {
+              level: null,
+              session: null,
+              status: 'playing',
+              extraTubeUsed: false,
+            }
           : {
               level: state.level,
               session: state.session,
